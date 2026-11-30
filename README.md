@@ -63,9 +63,27 @@ Três volumes nomeados (`chain-coordinator`, `chain-replica-1`, `chain-replica-2
 
 Configuração do HAProxy: `docker/haproxy.cfg`.
 
+### Portas locais (só para testes)
+
+Além do HAProxy, o Compose publica no host a porta de cada serviço, só para testar localmente. Entre contêineres, a comunicação continua pelos nomes de serviço (`http://node-coordinator:3000`).
+
+| Serviço | Host | Contêiner |
+|---------|------|-----------|
+| `haproxy` | `localhost:8080` | 80 |
+| `node-coordinator` | `localhost:3001` | 3000 |
+| `node-replica-1` | `localhost:3002` | 3000 |
+| `node-replica-2` | `localhost:3003` | 3000 |
+| `web-01` | `localhost:3011` | 3000 |
+| `web-02` | `localhost:3012` | 3000 |
+
+Requisições prontas para a extensão **REST Client** (Cursor/VS Code) ficam em `http/`:
+
+- `http/nodes.http`: health/status, cadastro, transferência, leituras nos 3 nós, erros (409/404/422/400/503) e o roteiro T05–T10 (cada bloco diz qual `docker compose stop/start/restart` rodar antes).
+- `http/web.http`: HAProxy (`:8080`) e `web-01`/`web-02` direto (T03/T04).
+
 ### API dos nós (spec 003)
 
-Os nós não são publicados no host: a web (spec 004) fala com eles pela rede do Compose. Toda resposta traz o cabeçalho `X-Node-Id`; erros seguem `{ "code", "message" }`.
+A web (spec 004) fala com os nós pela rede do Compose; as portas acima servem só para testes manuais. Toda resposta traz o cabeçalho `X-Node-Id`; erros seguem `{ "code", "message" }`.
 
 | Rota | Nós | Uso |
 |------|-----|-----|
@@ -115,7 +133,7 @@ T08: edite à mão um bloco de `/data/chain.json` de uma réplica (por exemplo, 
 ## Desenvolvimento por pacote
 
 ```bash
-ROLE=coordinator NODE_REPLICA_URLS=http://localhost:3001 DATA_DIR=./data/coordinator pnpm --filter @sd/node dev
+PORT=3100 ROLE=coordinator NODE_REPLICA_URLS=http://localhost:3101 DATA_DIR=./data/coordinator pnpm --filter @sd/node dev
 pnpm --filter @sd/web dev
 pnpm --filter @sd/slides dev    # Slidev em http://localhost:3030/
 ```

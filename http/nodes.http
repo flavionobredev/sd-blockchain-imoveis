@@ -1,0 +1,276 @@
+# Blockchain nodes (spec 003) — REST Client requests
+#
+# Host ports are published by docker-compose.yml for local testing only.
+# Inside the cluster the nodes talk to each other by service name (http://node-coordinator:3000).
+#
+# Start a clean cluster before the demo:
+#   docker compose down -v && docker compose up --build -d
+#   docker compose ps          # wait until the 6 services are "healthy"
+#
+# Every response carries the X-Node-Id header; errors are { "code", "message" }.
+
+@coordinator = http://localhost:3001
+@replica1 = http://localhost:3002
+@replica2 = http://localhost:3003
+@propertyId = IMV001
+
+############################################################
+# Health and status (RF06, RF08)
+############################################################
+
+### Coordinator health
+GET {{coordinator}}/health
+
+### Replica 1 health
+GET {{replica1}}/health
+
+### Replica 2 health
+GET {{replica2}}/health
+
+### Coordinator status (length, lastHash, integrity)
+GET {{coordinator}}/status
+
+### Replica 1 status
+GET {{replica1}}/status
+
+### Replica 2 status
+GET {{replica2}}/status
+
+############################################################
+# T01 — register a property (RF01) → 201, new block
+############################################################
+
+### Register IMV001
+POST {{coordinator}}/properties
+Content-Type: application/json
+
+{
+  "propertyId": "{{propertyId}}",
+  "address": "Rua A, 100",
+  "owner": "Maria Silva"
+}
+
+### Register IMV002
+POST {{coordinator}}/properties
+Content-Type: application/json
+
+{
+  "propertyId": "IMV002",
+  "address": "Rua B, 200",
+  "owner": "Ana Costa"
+}
+
+############################################################
+# T02 — transfer and history (RF03, RF04) → 201, history preserved
+############################################################
+
+### Transfer IMV001 to João Souza
+POST {{coordinator}}/properties/{{propertyId}}/transfers
+Content-Type: application/json
+
+{
+  "newOwner": "João Souza"
+}
+
+### History on the coordinator
+GET {{coordinator}}/properties/{{propertyId}}
+
+### History on replica 1
+GET {{replica1}}/properties/{{propertyId}}
+
+### History on replica 2
+GET {{replica2}}/properties/{{propertyId}}
+
+############################################################
+# Reads on every node (RF02, RF05)
+############################################################
+
+### List properties — coordinator
+GET {{coordinator}}/properties
+
+### List properties — replica 1
+GET {{replica1}}/properties
+
+### List properties — replica 2
+GET {{replica2}}/properties
+
+### Raw blocks with hashes — coordinator
+GET {{coordinator}}/blocks
+
+### Raw blocks with hashes — replica 1
+GET {{replica1}}/blocks
+
+### Raw blocks with hashes — replica 2
+GET {{replica2}}/blocks
+
+############################################################
+# Error cases
+############################################################
+
+### 409 DUPLICATE_PROPERTY — register IMV001 again
+POST {{coordinator}}/properties
+Content-Type: application/json
+
+{
+  "propertyId": "{{propertyId}}",
+  "address": "Rua A, 100",
+  "owner": "Outra Pessoa"
+}
+
+### 404 PROPERTY_NOT_FOUND — transfer an unknown property
+POST {{coordinator}}/properties/IMV999/transfers
+Content-Type: application/json
+
+{
+  "newOwner": "João Souza"
+}
+
+### 404 PROPERTY_NOT_FOUND — read an unknown property
+GET {{replica1}}/properties/IMV999
+
+### 422 SAME_OWNER — transfer to the current owner (run after the T02 transfer)
+POST {{coordinator}}/properties/{{propertyId}}/transfers
+Content-Type: application/json
+
+{
+  "newOwner": "João Souza"
+}
+
+### 400 INVALID_DATA — empty address
+POST {{coordinator}}/properties
+Content-Type: application/json
+
+{
+  "propertyId": "IMV010",
+  "address": "",
+  "owner": "Carlos Lima"
+}
+
+### 400 INVALID_DATA — malformed JSON
+POST {{coordinator}}/properties
+Content-Type: application/json
+
+{ "propertyId": "IMV011",
+
+### 503 NOT_COORDINATOR — writes are only accepted by the coordinator
+POST {{replica1}}/properties
+Content-Type: application/json
+
+{
+  "propertyId": "IMV012",
+  "address": "Rua C, 300",
+  "owner": "Pedro Alves"
+}
+
+############################################################
+# T05 — one replica down: writes and reads keep working
+#   Before sending:  docker compose stop node-replica-2
+############################################################
+
+### T05 — register with one replica down → 201
+POST {{coordinator}}/properties
+Content-Type: application/json
+
+{
+  "propertyId": "IMV003",
+  "address": "Rua D, 400",
+  "owner": "Beatriz Rocha"
+}
+
+### T05 — read on replica 1 → 200 with IMV003
+GET {{replica1}}/properties
+
+############################################################
+# T06 — only the coordinator left: writes blocked
+#   Before sending:  docker compose stop node-replica-1 node-replica-2
+############################################################
+
+### T06 — register without replicas → 503 NO_REPLICA_ACK after ~2 s
+POST {{coordinator}}/properties
+Content-Type: application/json
+
+{
+  "propertyId": "IMV004",
+  "address": "Rua E, 500",
+  "owner": "Lucas Martins"
+}
+
+### T06 — coordinator length did not change
+GET {{coordinator}}/status
+
+############################################################
+# T07 — stale replicas come back and sync with the coordinator
+#   Before sending:  docker compose start node-replica-1 node-replica-2
+#   (wait a few seconds for the startup sync)
+############################################################
+
+### T07 — replica 1 has the same length and lastHash as the coordinator
+GET {{replica1}}/status
+
+### T07 — replica 2 has the same length and lastHash as the coordinator
+GET {{replica2}}/status
+
+### T07 — coordinator reference
+GET {{coordinator}}/status
+
+############################################################
+# T08 — manual edit of a block without recomputing hashes
+#   Before sending, tamper with block 1 on replica 1:
+#     docker compose exec -T node-replica-1 node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("/data/chain.json","utf8"));c[1].data.owner="Tampered";fs.writeFileSync("/data/chain.json",JSON.stringify(c,null,2)+"\n")'
+############################################################
+
+### T08 — replica 1 reports integrity.valid = false, INVALID_HASH at block 1
+GET {{replica1}}/status
+
+### T08 — property reads on the tampered node → 503 CHAIN_INVALID
+GET {{replica1}}/properties
+
+### T08 — raw blocks still show the tampered owner
+GET {{replica1}}/blocks
+
+### T08 — replica 2 stays valid
+GET {{replica2}}/status
+
+############################################################
+# T08 (self-heal) — the tampered replica recovers the coordinator chain
+#   Before sending:  docker compose restart node-replica-1
+############################################################
+
+### T08 — replica 1 is valid again
+GET {{replica1}}/status
+
+############################################################
+# T09 — restart every node: confirmed data is preserved
+#   Before sending:  docker compose restart node-coordinator node-replica-1 node-replica-2
+############################################################
+
+### T09 — same properties after the restart
+GET {{coordinator}}/properties
+
+### T09 — chain still valid
+GET {{coordinator}}/status
+
+############################################################
+# T10 — coordinator down: reads available, writes blocked
+#   Before sending:  docker compose stop node-coordinator
+#   After the test:  docker compose start node-coordinator
+############################################################
+
+### T10 — read on replica 1 → 200
+GET {{replica1}}/properties
+
+### T10 — read on replica 2 → 200
+GET {{replica2}}/properties/{{propertyId}}
+
+### T10 — write on a replica → 503 NOT_COORDINATOR
+POST {{replica2}}/properties
+Content-Type: application/json
+
+{
+  "propertyId": "IMV005",
+  "address": "Rua F, 600",
+  "owner": "Fernanda Dias"
+}
+
+### T10 — the coordinator is unreachable (connection error expected)
+GET {{coordinator}}/health
