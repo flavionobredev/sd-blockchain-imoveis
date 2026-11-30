@@ -1,6 +1,6 @@
 # Constituição do Projeto — sd-blockchain-imoveis
 
-**Versão**: 1.2.0 | **Ratificada**: 2026-11-26 | **Última emenda**: 2026-11-26
+**Versão**: 1.2.1 | **Ratificada**: 2026-11-26 | **Última emenda**: 2026-11-30
 
 Documento normativo para todas as specs (`specs/`) e implementações deste repositório. Em caso de conflito, a constituição prevalece sobre conveniência técnica ou preferência estética.
 
@@ -30,8 +30,9 @@ Funcionalidades ou arquiteturas que não estejam no enunciado só entram se fore
 ## IV. Confirmação de escrita na blockchain (regra de réplica)
 
 - Escritas serializadas no **coordenador** (mutex; uma escrita por vez).
-- Após gravar localmente, o coordenador envia o bloco às réplicas e aguarda **pelo menos um ack** em até **2 segundos**.
-- Sem ack suficiente: descartar o bloco pendente e responder **503** ao cliente; a cadeia não avança de forma inconsistente.
+- O coordenador propõe o bloco, envia às réplicas e aguarda **pelo menos um ack** em até **2 segundos**; só depois do primeiro ack grava o bloco no próprio disco e responde sucesso.
+- Sem ack suficiente: descartar o bloco pendente (ele nunca chega ao disco do coordenador) e responder **503** ao cliente; a cadeia não avança de forma inconsistente.
+- Réplica que gravou um bloco não confirmado fica "à frente" e é corrigida na próxima replicação, trocando sua cadeia pela do coordenador.
 - Réplicas recuperam lacunas baixando a cadeia completa, validam e só então substituem o arquivo local.
 
 ## V. Testes como melhoria (fluxo principal)
@@ -106,3 +107,4 @@ Testes automatizados são **desejáveis**, não bloqueantes para a entrega míni
 |--------|------|---------|
 | 1.1.0 | 2026-11-26 | Ratificação com a spec 000 (PR #1) |
 | 1.2.0 | 2026-11-26 | Novo § VII — código em inglês; pt-BR só em `message` de erro, UI e documentação (§ VI ajustado). Pedido do Flávio na revisão do PR #3 |
+| 1.2.1 | 2026-11-30 | § IV reescrito: o coordenador grava o bloco só após o 1º ack (decisão D-W1 / Q1 da spec 003, aprovada pelo Flávio no PR #5) |
