@@ -13,14 +13,14 @@ Trocar o esqueleto de `apps/node` por um nó NestJS com dois papéis (`ROLE=coor
 | I. Fidelidade ao enunciado | RF01–RF06 e RF08 via REST; RD03–RD07; T01, T02, T05–T10 com teste e2e |
 | II. Simplicidade | Um `AppModule` com poucos providers; mutex próprio (~15 linhas); `fetch` nativo; validação pela core, sem `class-validator`; sem cache |
 | III. TypeScript | `apps/node` em TS, consumindo `@sd/chain-core` (`workspace:*`) |
-| IV. Regra de réplica | Mutex, ack de ≥ 1 réplica em 2 s, 503 sem ack, recuperação com cadeia completa validada. **Atenção**: D-W1 grava no coordenador *depois* do ack; a redação da § IV diz "após gravar localmente" → Q1 |
+| IV. Regra de réplica | Mutex, ack de ≥ 1 réplica em 2 s, 503 sem ack, recuperação com cadeia completa validada. D-W1 (grava no coordenador depois do ack) reflete a § IV v1.2.1 |
 | V. Testes | Declarados no escopo (D-T1): unit + integration + e2e, `pnpm test` roda tudo |
 | VI. pt-BR | Docs e `message` dos erros em pt-BR |
 | VII. Código em inglês | Rotas, campos, env vars, códigos de erro, nomes de teste em inglês |
 | VIII. Rede Docker | `NODE_COORDINATOR_URL` e `NODE_REPLICA_URLS` com nomes de serviço; nada de `localhost` no Compose |
 | IX. Sem segredos | Só variáveis de configuração, sem credenciais |
 
-**Gate**: Q1–Q5 respondidas (ou propostas aceitas) antes da implementação.
+**Gate**: Q1–Q5 resolvidas em 2026-11-30 (propostas aceitas); aprovado para implementação.
 
 ## Contexto técnico
 
@@ -247,4 +247,4 @@ Remove `app.controller.ts`, `app.service.ts` e `src/app.spec.ts` do esqueleto.
 
 ## Complexidade
 
-Sem desvios da constituição além de Q1 (redação da § IV).
+Sem desvios da constituição (a § IV foi ajustada na v1.2.1 para D-W1).

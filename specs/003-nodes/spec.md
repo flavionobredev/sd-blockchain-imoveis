@@ -4,7 +4,7 @@
 
 **Criada em**: 2026-11-27
 
-**Status**: Rascunho (aguardando revisão do Flávio; questões Q1–Q5 com proposta padrão)
+**Status**: Aprovada (questões Q1–Q5 decididas pelo Flávio em 2026-11-30: todas as propostas aceitas)
 
 **Entrada**: Substituir o esqueleto de `apps/node` por um nó de blockchain NestJS que roda em dois papéis com a mesma imagem (`ROLE=coordinator|replica`). Ele persiste a cadeia em `/data/chain.json`, expõe a API REST que a web (spec 004) consome (RF01–RF06 e RF08), replica cada bloco do coordenador para as réplicas com confirmação por maioria (RD04, RD05) e recupera réplicas desatualizadas (RD06). Usa só a API pública de `@sd/chain-core` (spec 002). Inclui testes unitários, de integração e e2e (pirâmide na seção "Testes").
 
@@ -317,17 +317,19 @@ flowchart TD
 
 ## Decisões desta spec
 
-- **D-W1 — Ordem da escrita: replicar antes de gravar no coordenador.** O bloco proposto fica só em memória até o 1º ack; com ack, o coordenador grava e responde 201; sem ack em 2 s, descarta e responde 503. Assim um bloco não confirmado **nunca** chega ao disco do coordenador (nem por queda no meio), e as leituras nunca o mostram (RD05). Uma réplica que gravou e confirmou tarde fica "à frente"; na próxima replicação o `detectGap` dá `CONFLICT` e ela troca pela cadeia do coordenador (D3 da 002). Isso muda a redação literal da Constituição § IV ("após gravar localmente"); ver Q1.
+- **D-W1 — Ordem da escrita: replicar antes de gravar no coordenador.** O bloco proposto fica só em memória até o 1º ack; com ack, o coordenador grava e responde 201; sem ack em 2 s, descarta e responde 503. Assim um bloco não confirmado **nunca** chega ao disco do coordenador (nem por queda no meio), e as leituras nunca o mostram (RD05). Uma réplica que gravou e confirmou tarde fica "à frente"; na próxima replicação o `detectGap` dá `CONFLICT` e ela troca pela cadeia do coordenador (D3 da 002). A Constituição § IV foi ajustada na v1.2.1 para refletir isso (Q1).
 - **D-W2 — Disco como fonte da verdade**, sem cache (FR-004), para o T08 funcionar e o comportamento ser fácil de explicar.
 - **D-W3 — Resposta no 1º ack**, sem esperar a segunda réplica (FR-009).
 - **D-R1 — Ressincronização sempre da cadeia completa** (RD06), no startup e em `GAP`/`CONFLICT`/cadeia local inválida.
 - **D-A1 — Rotas REST em inglês** (`/properties`, `/transfers`, `/blocks`, `/status`, `/health`, `/internal/*`), header `X-Node-Id` e erros `{ code, message }`.
 - **D-T1 — Pirâmide de testes no `apps/node`** (pedido do Flávio em 2026-11-27): unit + integration + e2e, pastas `test/unit`, `test/integration`, `test/e2e`, scripts `test:unit`, `test:integration`, `test:e2e`, e `test` rodando tudo. Enxuto: só o que protege as regras de SD (mutex, ack com timeout, mapeamento de erros, escrita atômica, replicação e recuperação).
 
-## Questões em aberto (cada uma com proposta padrão)
+## Questões resolvidas (revisão do Flávio, 2026-11-30)
 
-- **Q1 — Ordem da escrita e Constituição § IV.** A § IV diz "após gravar localmente, envia às réplicas… sem ack, descartar o bloco pendente". **Proposta**: adotar D-W1 (replicar antes de gravar no coordenador) e ajustar a redação da § IV para "o coordenador propõe o bloco, envia às réplicas e só o grava após ≥ 1 ack" (versão 1.2.1, patch de redação, junto deste PR depois do seu ok). Alternativa: gravar antes e reverter o arquivo sem ack (mais fiel ao texto, mas deixa um bloco não confirmado no disco se o coordenador cair nos 2 s).
-- **Q2 — Nó adulterado (T08) se conserta sozinho?** **Proposta**: réplica com cadeia inválida se repara ao ressincronizar (no startup ou no próximo bloco recebido). Coordenador adulterado não se repara: bloqueia escritas com 503 `CHAIN_INVALID` até o arquivo ser restaurado. Para a demo: adulterar uma réplica, mostrar a violação no `/status` e depois `docker compose restart` nela para mostrar a recuperação.
-- **Q3 — Leitura de imóveis num nó com cadeia inválida.** **Proposta**: `GET /properties*` responde 503 `CHAIN_INVALID` (a web cai para outro nó, como faria com nó fora do ar); `GET /blocks` e `GET /status` sempre respondem.
-- **Q4 — Onde fica a integridade.** **Proposta**: dentro do `GET /status` (campo `integrity`), sem rota separada; o botão de RF06 da web chama o `/status` dos 3 nós.
-- **Q5 — Identificação do nó nas respostas.** **Proposta**: header `X-Node-Id` em todas as respostas e corpos sem envelope (arrays e objetos diretos), em vez de `{ nodeId, data }`.
+Todas as propostas abaixo foram aceitas como escritas.
+
+- **Q1 (resolvida: proposta aceita)** — Ordem da escrita e Constituição § IV.** A § IV diz "após gravar localmente, envia às réplicas… sem ack, descartar o bloco pendente". **Proposta**: adotar D-W1 (replicar antes de gravar no coordenador) e ajustar a redação da § IV para "o coordenador propõe o bloco, envia às réplicas e só o grava após ≥ 1 ack" (feito: Constituição v1.2.1, neste PR). Alternativa: gravar antes e reverter o arquivo sem ack (mais fiel ao texto, mas deixa um bloco não confirmado no disco se o coordenador cair nos 2 s).
+- **Q2 (resolvida: proposta aceita)** — Nó adulterado (T08) se conserta sozinho?** **Proposta**: réplica com cadeia inválida se repara ao ressincronizar (no startup ou no próximo bloco recebido). Coordenador adulterado não se repara: bloqueia escritas com 503 `CHAIN_INVALID` até o arquivo ser restaurado. Para a demo: adulterar uma réplica, mostrar a violação no `/status` e depois `docker compose restart` nela para mostrar a recuperação.
+- **Q3 (resolvida: proposta aceita)** — Leitura de imóveis num nó com cadeia inválida.** **Proposta**: `GET /properties*` responde 503 `CHAIN_INVALID` (a web cai para outro nó, como faria com nó fora do ar); `GET /blocks` e `GET /status` sempre respondem.
+- **Q4 (resolvida: proposta aceita)** — Onde fica a integridade.** **Proposta**: dentro do `GET /status` (campo `integrity`), sem rota separada; o botão de RF06 da web chama o `/status` dos 3 nós.
+- **Q5 (resolvida: proposta aceita)** — Identificação do nó nas respostas.** **Proposta**: header `X-Node-Id` em todas as respostas e corpos sem envelope (arrays e objetos diretos), em vez de `{ nodeId, data }`.
