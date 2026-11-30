@@ -1,0 +1,45 @@
+# Web instances and load balancer (specs 001/004) — REST Client requests
+#
+# The user entry point is HAProxy on :8080 (Round Robin between WEB-01 and WEB-02).
+# web-01 and web-02 are also published (3011/3012) for local testing only.
+# The X-Served-By response header tells which web instance answered (RF07).
+
+@haproxy = http://localhost:8080
+@web01 = http://localhost:3011
+@web02 = http://localhost:3012
+
+############################################################
+# T03 — load balancing: send these several times and watch X-Served-By alternate
+############################################################
+
+### Health through HAProxy (WEB-01 / WEB-02 alternate)
+GET {{haproxy}}/api/health
+
+### Instance name through HAProxy
+GET {{haproxy}}/api/instance
+
+############################################################
+# Direct access to each web instance
+############################################################
+
+### web-01 health → X-Served-By: WEB-01
+GET {{web01}}/api/health
+
+### web-01 instance
+GET {{web01}}/api/instance
+
+### web-02 health → X-Served-By: WEB-02
+GET {{web02}}/api/health
+
+### web-02 instance
+GET {{web02}}/api/instance
+
+############################################################
+# T04 — one web instance down: HAProxy keeps serving
+#   Before sending:  docker compose stop web-01
+#   After the test:  docker compose start web-01
+#   If only one instance answers after a rebuild:  docker compose restart haproxy
+############################################################
+
+### T04 — every request answered by WEB-02
+GET {{haproxy}}/api/health

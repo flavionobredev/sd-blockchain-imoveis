@@ -2,7 +2,7 @@
 
 Trabalho individual de Sistemas Distribuídos (IFCE Maracanaú): registro de propriedade de imóveis e histórico de transferências em uma blockchain simplificada, com cluster Docker de alta disponibilidade.
 
-Specs implementadas: **001** (esqueleto do monorepo e infraestrutura local) e **002** (`chain-core`, a blockchain simplificada). Nós com replicação e telas chegam nas specs 003 e 004.
+Specs implementadas: **001** (esqueleto do monorepo e infraestrutura local), **002** (`chain-core`, a blockchain simplificada) e **003** (nós NestJS: coordenador, réplicas, replicação com ack e recuperação). As telas chegam na spec 004.
 
 ## Pré-requisitos
 
@@ -53,7 +53,7 @@ docker compose up --build
 
 ### Volumes
 
-Três volumes nomeados (`chain-coordinator`, `chain-replica-1`, `chain-replica-2`) montados em `/data` nos nós para futuros arquivos `chain.json`.
+Três volumes nomeados (`chain-coordinator`, `chain-replica-1`, `chain-replica-2`) montados em `/data` nos nós; cada nó guarda a sua cadeia em `/data/chain.json` (escrita atômica: `chain.json.tmp` + `rename`).
 
 ### URLs
 
@@ -62,6 +62,57 @@ Três volumes nomeados (`chain-coordinator`, `chain-replica-1`, `chain-replica-2
 - **Comunicação interna:** somente nomes de serviço do Compose (ex.: `http://node-coordinator:3000`), nunca `localhost` entre contêineres.
 
 Configuração do HAProxy: `docker/haproxy.cfg`.
+
+### Portas locais (só para testes)
+
+Além do HAProxy, o Compose publica no host a porta de cada serviço, só para testar localmente. Entre contêineres, a comunicação continua pelos nomes de serviço (`http://node-coordinator:3000`).
+
+| Serviço | Host | Contêiner |
+|---------|------|-----------|
+| `haproxy` | `localhost:8080` | 80 |
+| `node-coordinator` | `localhost:3001` | 3000 |
+| `node-replica-1` | `localhost:3002` | 3000 |
+| `node-replica-2` | `localhost:3003` | 3000 |
+| `web-01` | `localhost:3011` | 3000 |
+| `web-02` | `localhost:3012` | 3000 |
+
+Requisições prontas para a extensão **REST Client** (Cursor/VS Code) ficam em `http/`:
+
+- `http/nodes.http`: health/status, cadastro, transferência, leituras nos 3 nós, erros (409/404/422/400/503) e o roteiro T05–T10 (cada bloco diz qual `docker compose stop/start/restart` rodar antes).
+- `http/web.http`: HAProxy (`:8080`) e `web-01`/`web-02` direto (T03/T04).
+
+### API dos nós (spec 003)
+
+A web (spec 004) fala com os nós pela rede do Compose; as portas acima servem só para testes manuais. Toda resposta traz o cabeçalho `X-Node-Id`; erros seguem `{ "code", "message" }`.
+
+| Rota | Nós | Uso |
+|------|-----|-----|
+| `POST /properties` | coordenador | Cadastro (RF01) — `{ propertyId, address, owner }` |
+| `POST /properties/:propertyId/transfers` | coordenador | Transferência (RF03) — `{ newOwner }` |
+| `GET /properties` | todos | Listagem com dono atual (RF02) |
+| `GET /properties/:propertyId` | todos | Imóvel com histórico (RF04) |
+| `GET /blocks` | todos | Blocos crus do disco (RF05) |
+| `GET /status` | todos | Papel, tamanho, `lastHash` e integridade relendo o disco (RF06/RF08) |
+| `GET /health` | todos | Liveness (healthcheck do Compose) |
+| `POST /internal/blocks` | réplicas | Replicação (coordenador → réplica) |
+| `GET /internal/chain` | coordenador | Cadeia confirmada para recuperação |
+
+Uma escrita só é confirmada (201) quando ao menos uma réplica confirma em até `ACK_TIMEOUT_MS` (2 s); senão, 503 `NO_REPLICA_ACK` e o coordenador não grava o bloco.
+
+### Simulando falhas dos nós (T05–T10)
+
+```bash
+# chamada a um nó de dentro da rede do cluster
+docker compose exec node-coordinator wget -qO- http://node-replica-1:3000/status
+
+docker compose stop node-replica-2      # T05: escritas continuam com 1 réplica
+docker compose stop node-replica-1      # T06: sem réplicas → 503 NO_REPLICA_ACK
+docker compose start node-replica-1 node-replica-2   # T07: réplicas sincronizam no startup
+docker compose stop node-coordinator    # T10: leituras nas réplicas, escritas bloqueadas
+docker compose restart                  # T09: dados preservados nos volumes
+```
+
+T08: edite à mão um bloco de `/data/chain.json` de uma réplica (por exemplo, com `docker compose exec node-replica-1 vi /data/chain.json`) e veja `GET /status` apontar `INVALID_HASH`; um `docker compose restart node-replica-1` recupera a cadeia do coordenador.
 
 ### Teste manual de failover (web)
 
@@ -82,7 +133,7 @@ Configuração do HAProxy: `docker/haproxy.cfg`.
 ## Desenvolvimento por pacote
 
 ```bash
-pnpm --filter @sd/node dev
+PORT=3100 ROLE=coordinator NODE_REPLICA_URLS=http://localhost:3101 DATA_DIR=./data/coordinator pnpm --filter @sd/node dev
 pnpm --filter @sd/web dev
 pnpm --filter @sd/slides dev    # Slidev em http://localhost:3030/
 ```
@@ -92,11 +143,16 @@ pnpm --filter @sd/slides dev    # Slidev em http://localhost:3030/
 ```bash
 pnpm test          # agrega test:core + test:node + test:web
 pnpm test:core     # testes unitários da chain-core
-pnpm test:node
+pnpm test:node    # unit + integration + e2e dos nós
 pnpm test:web
+pnpm typecheck    # tsc dos nós
+
+pnpm --filter @sd/node test:unit          # mutex, config, erros, ack com fake timers, sync da réplica
+pnpm --filter @sd/node test:integration   # services reais + disco em diretório temporário
+pnpm --filter @sd/node test:e2e           # 3 nós Nest no mesmo processo (T01, T02, T05–T10)
 ```
 
-A `chain-core` tem testes unitários (spec 002); os e2e dos nós chegam na spec 003. Node e web ainda têm só smokes.
+A `chain-core` tem testes unitários (spec 002). Os nós (spec 003) têm a pirâmide unit → integration → e2e em `apps/node/test/`. A web ainda tem só testes unitários de fumaça.
 
 ## Variáveis de ambiente
 

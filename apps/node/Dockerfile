@@ -7,7 +7,7 @@ ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable
 COPY . .
 RUN pnpm install --frozen-lockfile
-RUN pnpm --filter @sd/node build
+RUN pnpm --filter "@sd/node..." build
 RUN pnpm --filter @sd/node deploy --legacy --prod /prod/node
 
 FROM node:24-alpine AS runtime
