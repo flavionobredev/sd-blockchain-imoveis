@@ -22,6 +22,7 @@
     "test": "pnpm run test:core && pnpm run test:node && pnpm run test:web",
     "test:core": "pnpm --filter @sd/chain-core test",
     "test:node": "pnpm --filter @sd/node test",
-    "test:web": "pnpm --filter @sd/web test"
+    "test:web": "pnpm --filter @sd/web test",
+    "typecheck": "pnpm --filter @sd/chain-core build && pnpm --filter @sd/node typecheck"
   }
 }
