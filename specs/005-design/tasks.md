@@ -1,7 +1,7 @@
 # Tarefas: 005 — Design (Impeccable): "Cartório Digital Distribuído"
 
 **Entrada**: [spec.md](./spec.md), [plan.md](./plan.md)
-**Pré-requisito**: Q1–Q5 respondidas; specs 001–004 mergeadas.
+**Pré-requisito**: ✅ Q1–Q5 resolvidas em 2026-12-01 (Q1 = claro + escuro); specs 001–004 mergeadas.
 
 **Formato**: `[ID] [P?] [US?] Descrição` — `[P]` = paralelizável; `[USn]` = história da spec.
 Caminhos relativos a `apps/web/` salvo indicação.
@@ -13,9 +13,9 @@ Caminhos relativos a `apps/web/` salvo indicação.
 - [ ] T001 Rodar `impeccable context` e registrar o resultado (sem PRODUCT.md/DESIGN.md ainda)
 - [ ] T002 `impeccable init` → `PRODUCT.md` na raiz (pt-BR): produto, público (professor e turma), cena (sala com projetor), modo Operate, tom
 - [ ] T003 [P] Adicionar `@fontsource/ibm-plex-serif`, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono` (conforme Q2) em `package.json`; `pnpm install`
-- [ ] T004 [P] `nuxt.config.ts`: `ui: { fonts: false, colorMode: false }` (FR-002, FR-003)
+- [ ] T004 [P] `nuxt.config.ts`: `ui: { fonts: false }` e `colorMode: { preference: 'light', fallback: 'light' }` (FR-002, FR-003)
 - [ ] T005 Criar `app.config.ts` com `ui.colors` (FR-001)
-- [ ] T006 `assets/css/main.css`: imports das fontes, `@theme static` (fontes, escala `ink` 50–950, cores de instância), `--ui-bg`, `--ui-text`, `--ui-radius`, `::selection`, `:focus-visible`, `.tabular`, `prefers-reduced-motion` (FR-001, FR-004, FR-006)
+- [ ] T006 `assets/css/main.css`: imports das fontes, `@theme static` (fontes, escala `ink` 50–950, cores de instância), `--ui-bg`, `--ui-text`, `--ui-radius`, `::selection`, `:focus-visible`, `.tabular`, `prefers-reduced-motion`, e tokens `.dark` do tema escuro (FR-001, FR-002, FR-004, FR-006)
 - [ ] T007 Conferir na Fase A: `UButton color="primary"` renderiza em `ink`; `pnpm --filter @sd/web build` sem requisição externa de fontes
 
 **Checkpoint**: 123 testes verdes sem mudança de tela além de cor/fonte.
@@ -31,7 +31,7 @@ Caminhos relativos a `apps/web/` salvo indicação.
 - [ ] T012 [P] `test/unit/components/hash-text.spec.ts`: abreviação, texto completo no `title`, botão oculto sem clipboard
 - [ ] T013 [US4] `components/TelemetryPill.vue` substituindo `ServedByBadge`/`ServedByIndicator`: mesmo texto RF07, `await waitForServedByFetches()` no SSR, ponto na cor da instância, âmbar + "(fallback)" quando aplicável (FR-012)
 - [ ] T014 [US4] Migrar `served-by-badge.spec.ts` → `telemetry-pill.spec.ts` (+ estado fallback via `data-state="degraded"`)
-- [ ] T015 `layouts/default.vue`: cabeçalho com marca (Q3), navegação com item ativo, sem eyebrow, rodapé com título do trabalho, `TelemetryPill` após `<main>` (FR-014)
+- [ ] T015 `components/ThemeToggle.vue` + `layouts/default.vue`: alternador claro/escuro (Q1), cabeçalho com marca (Q3), navegação com item ativo, sem eyebrow, rodapé com título do trabalho, `TelemetryPill` após `<main>` (FR-014)
 
 **Checkpoint**: `pnpm --filter @sd/web test` verde; pílula visível nas 4 telas.
 
@@ -54,7 +54,7 @@ Caminhos relativos a `apps/web/` salvo indicação.
 
 - [ ] T022 [US2] `components/NodeCard.vue`: `data-state`, borda e fundo inteiros, ícone + palavra, papel por extenso, `HashText` no `lastHash`, motivo traduzido; "Cadeia adulterada — bloco nº N" (FR-009)
 - [ ] T023 [US2] `components/ClusterSummary.vue`: faixa de estados; "Escritas bloqueadas" em âmbar quando `writesAvailable` é falso
-- [ ] T024 [US2] `components/ClusterTopology.vue` (se Q5 = sim): grade CSS + SVG inline, só com dados reais do `ClusterStatus` (FR-010)
+- [ ] T024 [US2] `components/ClusterTopology.vue` (Q5 = sim): grade CSS + SVG inline, só com dados reais do `ClusterStatus` (FR-010)
 - [ ] T025 [US3] `components/RequestSplitBar.vue`: barra proporcional WEB-01/WEB-02 + 10 marcas rotuladas (FR-011)
 - [ ] T026 [US3] `components/LoadBalancerProbe.vue`: usa `RequestSplitBar` e frase de resumo
 - [ ] T027 [US2] `pages/cluster.vue`: hierarquia (resumo → topologia → nós → sondagem), legível em 1280×720
@@ -80,7 +80,7 @@ Caminhos relativos a `apps/web/` salvo indicação.
 ## Fase 6 — Verificação e documentação
 
 - [ ] T035 `impeccable audit` (contraste AA, foco visível, estados com ícone + palavra) e corrigir achados
-- [ ] T036 `impeccable shot` 1280×720 e 1920×1080 das 4 telas: normal, T08 (`scripts/tamper-replica.sh`), T10 (coordenador parado); guardar fora do repo e anexar ao PR (FR-021)
+- [ ] T036 `impeccable shot` 1280×720 e 1920×1080 das 4 telas, nos temas claro e escuro: normal, T08 (`scripts/tamper-replica.sh`), T10 (coordenador parado); guardar fora do repo e anexar ao PR (FR-021)
 - [ ] T037 `impeccable document` → `DESIGN.md` na raiz (tokens, tipografia, estados, assinatura, proibições) (FR-018)
 - [ ] T038 SC-004: `pnpm --filter @sd/web build` e `grep -r "fonts.googleapis\|fonts.bunny" .output` vazio
 - [ ] T039 Regressão completa: `pnpm test` (core 12, node 46, web ≥ 87) e `pnpm smoke` 11/11 com o cluster reconstruído (FR-019)
@@ -92,5 +92,4 @@ Caminhos relativos a `apps/web/` salvo indicação.
 
 - Fase 1 → Fase 2 → Fases 3, 4 e 5 (independentes entre si) → Fase 6.
 - T013/T014 antes de remover `ServedByBadge`/`ServedByIndicator`.
-- T024 só se Q5 = sim; sem ele, T027 omite a topologia.
 - Tarefas `[P]` da mesma fase podem ser feitas em paralelo (arquivos diferentes).

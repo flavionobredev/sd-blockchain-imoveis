@@ -4,7 +4,7 @@
 
 **Criada em**: 2026-11-30
 
-**Status**: Rascunho (aguardando revisão do Flávio; questões Q1–Q5 com proposta padrão)
+**Status**: Aprovada — Q1–Q5 resolvidas em 2026-12-01 (Q1 = claro + escuro)
 
 **Entrada**: Elevar o acabamento visual de `apps/web` para a apresentação ao vivo do trabalho de Sistemas Distribuídos, num projetor de sala de aula. A spec 004 entregou as telas com componentes padrão do Nuxt UI; esta spec dá a elas um mundo visual coeso, de **registro de imóveis brasileiro / livro de cartório** ("Cartório Digital Distribuído"), e faz a tela contar sozinha os conceitos de sistemas distribuídos que a banca precisa ver: o encadeamento de hashes da blockchain, o bloco adulterado do T08, os papéis de coordenador e réplica, a divisão do balanceador no T03 e a telemetria RF07 (instância web e nó) sempre visível. Nada muda no comportamento: rotas do BFF, contratos, RF01–RF08, RD08, os 123 testes e o `pnpm smoke` continuam passando. Fluxo de trabalho com o Impeccable (instalado na 001, Constituição "Stack": "uso visual na spec 005").
 
@@ -51,7 +51,7 @@
 
 **Modo Impeccable: Operate** (o visitante completa tarefas e lê estados). O mundo empresta só quatro coisas: tipografia, paleta, densidade e **uma assinatura**; a navegação, os controles e o layout continuam os padrões do Nuxt UI (botões, inputs, selects, tabelas, modal).
 
-- **Mundo**: o cartório de registro de imóveis brasileiro e o seu livro de matrículas: papel claro, tinta azul-marinho de carimbo, selos numerados, numeração de atos ("Ato nº 2"). Sóbrio, institucional, editorial. **Não** vira fantasia (nada de papel pautado no lugar da tabela, texturas, carimbos tortos ou brasões).
+- **Mundo**: o cartório de registro de imóveis brasileiro e o seu livro de matrículas: papel claro (no tema escuro, o mesmo livro sob luz baixa: fundo azul-marinho profundo e tinta clara), tinta azul-marinho de carimbo, selos numerados, numeração de atos ("Ato nº 2"). Sóbrio, institucional, editorial. **Não** vira fantasia (nada de papel pautado no lugar da tabela, texturas, carimbos tortos ou brasões).
 - **Assinatura** (*signature move*): **o elo entre selos**. Cada bloco é um selo numerado ("Bloco nº 3") e, entre dois blocos, um elo mostra o `hash` do anterior batendo com o `previousHash` do próximo. Num nó adulterado, o selo do bloco afetado aparece **violado** (vermelho) e os elos dali em diante ficam marcados como não confiáveis. A mesma ideia aparece em miniatura no histórico do imóvel e no `lastHash` dos cartões do cluster.
 - **Tipografia**: serifada institucional para títulos (voz de documento), sans neutra para interface e monoespaçada **só** para dados (hashes, IDs, contagens de blocos), sempre com numerais tabulares.
 - **Paleta**: fundo "papel" quase branco quente, texto "tinta" azul-marinho, primária azul de carimbo. Cores de estado com significado fixo: **esmeralda** = íntegro/disponível, **rosa** = adulterado/indisponível, **âmbar** = degradado/fallback. Cores de instância (WEB-01, WEB-02) distintas das cores de estado. Nada de gradientes roxos, texto em gradiente, vidro/blur decorativo ou sombras duras.
@@ -106,7 +106,7 @@ Como apresentador, quero mostrar a blockchain de um jeito que a plateia entenda 
 ### Sistema visual
 
 - **FR-001 — Tema**: tema do Nuxt UI configurado em `app.config.ts` (`ui.colors`) e tokens CSS em `assets/css/main.css` (`@theme`), com a cor primária própria `ink` (escala 50–950), neutra `stone`, `success` = esmeralda, `error` = rosa, `warning` = âmbar. Tokens com nomes em inglês.
-- **FR-002 — Modo de cor**: só tema claro, sem alternador (Q1); `ui.colorMode` desligado.
+- **FR-002 — Modo de cor (Q1)**: tema claro **e** escuro. Claro é o padrão (projetor); `ui.colorMode` fica ligado (`@nuxtjs/color-mode`, `preference: 'light'`, `fallback: 'light'`, sem seguir o sistema na primeira visita) e um alternador discreto no cabeçalho (ícone sol/lua + rótulo acessível "Tema claro"/"Tema escuro") troca e persiste a escolha. O escuro tem tokens próprios: fundo azul-marinho/ardósia profundo ("livro à noite"), texto claro, `ink` clareado para ações, e estados esmeralda/rosa/âmbar com contraste AA nos dois temas.
 - **FR-003 — Fontes offline**: fontes empacotadas por `@fontsource` (Q2), importadas no CSS; o módulo de fontes do Nuxt UI fica desligado para o build não buscar nada na internet. Ícones continuam do `@iconify-json/lucide` local.
 - **FR-004 — Tipografia**: escala definida (títulos de página, seção, corpo, legenda), corpo ≥ 16 px, mínimo 14 px, `font-variant-numeric: tabular-nums` em números, mono só para dados.
 - **FR-005 — Semântica de estado**: um único mapeamento `valid | tampered | offline | degraded` → cor, ícone e rótulo pt-BR (tabela abaixo), usado por todos os componentes.
@@ -141,7 +141,6 @@ Como apresentador, quero mostrar a blockchain de um jeito que a plateia entenda 
 
 ### Fora de escopo
 
-- Tema escuro e alternador (Q1).
 - Mudanças no BFF, nos nós, no HAProxy ou no Compose.
 - Responsividade para celular além do básico (o alvo é notebook + projetor; telas ≥ 1024 px).
 - Slides e roteiro (spec 006), que reaproveitam `DESIGN.md`.
@@ -206,8 +205,10 @@ Como apresentador, quero mostrar a blockchain de um jeito que a plateia entenda 
 
 ## Questões em aberto (cada uma com proposta padrão)
 
-- **Q1 — Tema claro ou escuro?** **Proposta**: só tema claro, deliberado e nítido ("papel e tinta"), sem alternador. Projetor em sala iluminada lava fundos escuros, e o mundo de cartório é claro. Alternativa: claro + escuro com alternador (dobra o trabalho de contraste e de capturas).
-- **Q2 — Fontes.** **Proposta**: família IBM Plex via `@fontsource` — Plex Serif (títulos), Plex Sans (interface), Plex Mono (hashes/IDs): uma família coesa, institucional, com acentos do português e numerais tabulares. Alternativa: Source Serif 4 + Inter + JetBrains Mono.
-- **Q3 — Nome no cabeçalho.** **Proposta**: "Cartório Digital Distribuído" como marca, com o título do trabalho ("Cluster de Alta Disponibilidade com Armazenamento em Blockchain") no `<title>` e no rodapé. Alternativa: só o título do trabalho no cabeçalho.
-- **Q4 — Cadastro em modal ou painel?** **Proposta**: manter o modal (fluxo da 004 já testado e rápido de demonstrar), só refinando o visual e a confirmação. Alternativa: painel fixo ao lado da tabela (sem interrupção, mas mexe no layout e nos testes).
-- **Q5 — Topologia no `/cluster`.** **Proposta**: incluir o diagrama simples (CSS/SVG inline, sem biblioteca), porque ele mostra a Figura 1 do enunciado viva durante T04/T05/T10. Alternativa: só os cartões e o resumo (menos trabalho, menos didático).
+Todas resolvidas por Flávio em 2026-12-01.
+
+- **Q1 — Tema claro ou escuro?** ✅ **Resolvida: claro e escuro.** Claro como padrão para o projetor; alternador no cabeçalho; tokens de escuro próprios com contraste AA (FR-002). A proposta original (só claro) foi descartada.
+- **Q2 — Fontes.** ✅ **Resolvida: IBM Plex** (Serif títulos, Sans interface, Mono hashes/IDs) via `@fontsource`, com `@nuxt/fonts` desligado (`ui: { fonts: false }`).
+- **Q3 — Nome no cabeçalho.** ✅ **Resolvida**: "Cartório Digital Distribuído" no cabeçalho; "Cluster de Alta Disponibilidade com Armazenamento em Blockchain" no `<title>` e no rodapé.
+- **Q4 — Cadastro em modal ou painel?** ✅ **Resolvida: manter o modal**, refinando visual e confirmação.
+- **Q5 — Topologia no `/cluster`.** ✅ **Resolvida: incluir** o `ClusterTopology` em CSS/SVG inline.

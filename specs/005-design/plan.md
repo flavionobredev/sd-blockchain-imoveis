@@ -21,7 +21,7 @@ Refinamento visual de `apps/web` sem mudar comportamento. O tema do Nuxt UI v4 g
 | IX. Sem segredos | Sem mudança |
 | Stack: Design | Impeccable usado como previsto ("uso visual na spec 005") |
 
-**Gate**: Q1–Q5 respondidas (ou propostas aceitas) antes da implementação.
+**Gate**: ✅ Q1–Q5 resolvidas em 2026-12-01 (Q1 = claro + escuro; Q2–Q5 = propostas aceitas).
 
 ## Contexto técnico
 
@@ -31,7 +31,8 @@ Refinamento visual de `apps/web` sem mudar comportamento. O tema do Nuxt UI v4 g
 | Tema | `app.config.ts` (`ui.colors`, slots de componentes quando necessário) + `@theme static` em `assets/css/main.css` |
 | Fontes | `@fontsource/ibm-plex-serif` (500, 600), `@fontsource/ibm-plex-sans` (400, 500, 600), `@fontsource/ibm-plex-mono` (400, 500) — arquivos com `unicode-range` latin + latin-ext |
 | Ícones | `@iconify-json/lucide` local (já instalado na 004) |
-| Desligar | `ui: { fonts: false, colorMode: false }` no `nuxt.config.ts` (sem `@nuxt/fonts`, sem alternador) |
+| Desligar | `ui: { fonts: false }` no `nuxt.config.ts` (sem `@nuxt/fonts`) |
+| Modo de cor (Q1) | `ui.colorMode` ligado; `colorMode: { preference: 'light', fallback: 'light' }`; `ThemeToggle.vue` no cabeçalho; tokens `.dark` em `main.css` |
 | Testes | Vitest 4 + `@nuxt/test-utils` 4 (projetos `unit`, `unit:components`, `integration` da 004) |
 | Verificação visual | `.cursor/skills/impeccable/scripts/impeccable shot` e `audit` contra o `pnpm --filter @sd/web dev` ou o cluster `:8080` |
 
@@ -78,6 +79,11 @@ Refinamento visual de `apps/web` sem mudar comportamento. O tema do Nuxt UI v4 g
   --ui-radius: 0.375rem;
 }
 
+.dark {
+  --ui-bg: #0b1220;          /* the ledger at night: deep navy */
+  --ui-text: #e6e9f0;
+}
+
 ::selection { background: var(--color-ink-100); color: var(--color-ink-950); }
 :focus-visible { outline: 2px solid var(--color-ink-600); outline-offset: 2px; }
 .tabular { font-variant-numeric: tabular-nums; }
@@ -122,6 +128,7 @@ export default defineAppConfig({
 | `PropertyLedger.vue` | novo (substitui `PropertiesTable.vue`) | `UTable` com colunas tipografadas, `HashText` no ID, estado vazio |
 | `OwnershipTimeline.vue` | novo (substitui `PropertyHistory.vue`) | linha do tempo vertical; etapa atual destacada |
 | `RegisterPropertyModal.vue`, `TransferForm.vue` | alterados | só visual, confirmação com nº do bloco (Q4) |
+| `ThemeToggle.vue` | novo (Q1) | `UButton` sol/lua com `aria-label` "Ativar tema escuro"/"Ativar tema claro", via `useColorMode()` |
 | `layouts/default.vue` | alterado | cabeçalho com marca (Q3), navegação ativa, rodapé com o título do trabalho |
 
 Componentes removidos (`BlockList`, `ServedByBadge`, `ServedByIndicator`, `PropertiesTable`, `PropertyHistory`) só depois de os substitutos passarem nos testes; os testes de componente da 004 que os usam migram junto (`served-by-badge.spec.ts` → `telemetry-pill.spec.ts`).
@@ -154,7 +161,7 @@ DESIGN.md                       # novo (Impeccable document): tokens, tipografia
 apps/web/
 ├── app.config.ts               # novo
 ├── assets/css/main.css         # tokens, fontes, superfícies do navegador
-├── nuxt.config.ts              # ui.fonts / ui.colorMode desligados
+├── nuxt.config.ts              # ui.fonts desligado; colorMode padrão claro
 ├── utils/{format,node-state}.ts
 ├── components/                 # ver tabela
 ├── layouts/default.vue
@@ -180,6 +187,7 @@ specs/005-design/{spec,plan,tasks}.md
 | R3 — Quebrar hidratação do SSR com `navigator.clipboard` | Detectar a área de transferência só em `onMounted` |
 | R4 — Topologia virar enfeite | Só estados reais do `ClusterStatus`; sem animação contínua; se não ajudar no T04/T10, cai (Q5) |
 | R5 — Texto dos testes da 004 | Tabela "Textos verificados por testes"; atualizar teste no mesmo commit da mudança |
+| R7 — Escuro com contraste ruim ou flash de tema no SSR | Tokens `.dark` próprios conferidos no `audit`; padrão claro e script do `@nuxtjs/color-mode` evitam flash; capturas nos dois temas |
 | R6 — Projetor lavar cores | Estados sempre com ícone + palavra; contraste conferido no `audit`; teste real no projetor antes da apresentação (spec 006) |
 
 ## Complexidade
