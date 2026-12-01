@@ -4,7 +4,7 @@
 
 **Criada em**: 2026-11-30
 
-**Status**: Rascunho (aguardando revisão do Flávio; questões Q1–Q5 com proposta padrão)
+**Status**: Aprovada (questões Q1–Q5 decididas pelo Flávio em 2026-11-30: todas as propostas aceitas)
 
 **Entrada**: Trocar a página-esqueleto de `apps/web` pela aplicação web completa do enunciado (seção 7): telas de imóveis, histórico, transferência, blockchain e cluster, mais a identificação da instância que atendeu (RF07). O servidor Nitro do Nuxt funciona como **BFF**: o navegador só fala com `/api/*` da própria web (via HAProxy), e o BFF fala com os 3 nós da spec 003 por HTTP, usando os nomes de serviço do Compose. A web não guarda dados de imóveis (RD08). Inclui a correção de DNS do HAProxy e testes unit + integration, com um smoke e2e no Docker. O visual caprichado fica para a spec 005: aqui só componentes padrão do Nuxt UI, limpos.
 
@@ -316,10 +316,12 @@ sequenceDiagram
 - **D-T1 — Pirâmide de testes**: unit + integration no `pnpm test`; e2e como smoke no Docker.
 - **D-V1 — Visual padrão do Nuxt UI**; nenhum trabalho de design nesta spec (fica para a 005).
 
-## Questões em aberto (cada uma com proposta padrão)
+## Questões resolvidas (revisão do Flávio, 2026-11-30)
 
-- **Q1 — Ordem das leituras.** **Proposta**: coordenador primeiro (tem a versão confirmada mais recente), depois réplica 1 e réplica 2. Alternativa: réplicas primeiro, para aliviar o coordenador e mostrar a Figura 1 (consultas nas réplicas), ao custo de mostrar dados possivelmente atrasados.
-- **Q2 — Formato das respostas do BFF.** **Proposta**: envelope `{ data, meta }` (mais fácil para o badge RF07 no SSR) e também os headers `X-Served-By`/`X-Node-Id`. Alternativa: corpo puro e só headers.
-- **Q3 — Atualização do painel Cluster.** **Proposta**: automática a cada 5 s na página `/cluster`, com botão de pausar, mais o "Verificar integridade" manual. Alternativa: só manual.
-- **Q4 — E2E.** **Proposta**: `pnpm smoke` (script Node contra o Docker real) fora do `pnpm test`; `pnpm test` fica com unit + integration (rápido, sem Docker). Alternativa: e2e no Vitest subindo os nós Nest reais em processo junto com o Nuxt (mais acoplado e lento).
-- **Q5 — 404 em réplica atrasada.** **Proposta**: 404 `PROPERTY_NOT_FOUND` encerra a busca (não tenta o próximo nó), como resposta válida do nó; com o coordenador no ar isso nunca acontece. Alternativa: tentar os outros nós antes de dizer que não existe.
+Todas as propostas abaixo foram aceitas como escritas.
+
+- **Q1 (resolvida: proposta aceita) — Ordem das leituras.** **Proposta**: coordenador primeiro (tem a versão confirmada mais recente), depois réplica 1 e réplica 2. Alternativa: réplicas primeiro, para aliviar o coordenador e mostrar a Figura 1 (consultas nas réplicas), ao custo de mostrar dados possivelmente atrasados.
+- **Q2 (resolvida: proposta aceita) — Formato das respostas do BFF.** **Proposta**: envelope `{ data, meta }` (mais fácil para o badge RF07 no SSR) e também os headers `X-Served-By`/`X-Node-Id`. Alternativa: corpo puro e só headers.
+- **Q3 (resolvida: proposta aceita) — Atualização do painel Cluster.** **Proposta**: automática a cada 5 s na página `/cluster`, com botão de pausar, mais o "Verificar integridade" manual. Alternativa: só manual.
+- **Q4 (resolvida: proposta aceita) — E2E.** **Proposta**: `pnpm smoke` (script Node contra o Docker real) fora do `pnpm test`; `pnpm test` fica com unit + integration (rápido, sem Docker). Alternativa: e2e no Vitest subindo os nós Nest reais em processo junto com o Nuxt (mais acoplado e lento).
+- **Q5 (resolvida: proposta aceita) — 404 em réplica atrasada.** **Proposta**: 404 `PROPERTY_NOT_FOUND` encerra a busca (não tenta o próximo nó), como resposta válida do nó; com o coordenador no ar isso nunca acontece. Alternativa: tentar os outros nós antes de dizer que não existe.

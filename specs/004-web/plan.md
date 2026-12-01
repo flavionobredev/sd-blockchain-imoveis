@@ -20,7 +20,7 @@ Transformar `apps/web` na aplicação do enunciado. O servidor Nitro vira um BFF
 | VIII. Rede Docker | `NUXT_NODE_COORDINATOR_URL` e `NUXT_NODE_REPLICA_URLS` com nomes de serviço; navegador só no `:8080` |
 | IX. Sem segredos | Só variáveis de configuração |
 
-**Gate**: Q1–Q5 respondidas (ou propostas aceitas) antes da implementação.
+**Gate**: Q1–Q5 resolvidas em 2026-11-30 (propostas aceitas); aprovado para implementação.
 
 ## Contexto técnico
 
