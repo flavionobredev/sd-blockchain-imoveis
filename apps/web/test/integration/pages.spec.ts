@@ -44,7 +44,7 @@ describe('SSR pages', () => {
   it('renders the blockchain viewer with the node selector', async () => {
     cluster.registerEverywhere('IMV001', 'Rua A, 100', 'Maria Silva');
     const page = await html('/blockchain');
-    expect(page).toContain('Bloco #1');
+    expect(page).toContain('Bloco nº 1');
     expect(page).toContain('hash-1');
   });
 
@@ -53,7 +53,19 @@ describe('SSR pages', () => {
     const page = await html('/cluster');
     expect(page).toContain('Verificar integridade');
     expect(page).toContain('Disparar 10 requisições');
-    expect(page).toContain('Adulterada — bloco 1 (INVALID_HASH)');
+    expect(page).toContain('Cadeia adulterada — bloco nº 1');
+    expect(page).toContain('INVALID_HASH');
     expect(page).toContain('Cadeia inválida em 1 nó');
+    expect(page).toContain('Topologia do cluster');
+    expect(page).toMatch(/data-testid="node-card-replica-1"[^>]*data-state="tampered"|data-state="tampered"[^>]*data-testid="node-card-replica-1"/);
+  });
+
+  it('ships the design system offline, light by default, with the assignment title (spec 005)', async () => {
+    const page = await html('/');
+    expect(page).toContain('lang="pt-BR"');
+    expect(page).toContain('Cartório Digital Distribuído');
+    expect(page).toContain('Cluster de Alta Disponibilidade com Armazenamento em Blockchain');
+    expect(page).not.toMatch(/fonts\.googleapis|fonts\.gstatic|fonts\.bunny/);
+    expect(page).not.toMatch(/<html[^>]*class="[^"]*dark/);
   });
 });

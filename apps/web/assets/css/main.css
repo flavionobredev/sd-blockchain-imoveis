@@ -1,2 +1,201 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
+
+/* Fonts bundled offline (spec 005, Q2): latin + latin-ext cover Portuguese. */
+@import '@fontsource/ibm-plex-serif/latin-500.css';
+@import '@fontsource/ibm-plex-serif/latin-ext-500.css';
+@import '@fontsource/ibm-plex-serif/latin-600.css';
+@import '@fontsource/ibm-plex-serif/latin-ext-600.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-600.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-ext-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-ext-500.css';
+
+@theme static {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'IBM Plex Serif', ui-serif, Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* "ink": the navy of a notary stamp. Primary color. */
+  --color-ink-50: #eef3fb;
+  --color-ink-100: #dce6f6;
+  --color-ink-200: #bccfee;
+  --color-ink-300: #93b2e3;
+  --color-ink-400: #6a91d4;
+  --color-ink-500: #4370bd;
+  --color-ink-600: #2f569f;
+  --color-ink-700: #254483;
+  --color-ink-800: #1f386b;
+  --color-ink-900: #1a2d55;
+  --color-ink-950: #111d39;
+
+  /* "ledger": registry paper (light end) to the same book at night (dark end). Neutral. */
+  --color-ledger-50: #f5f4ef;
+  --color-ledger-100: #ebe9e2;
+  --color-ledger-200: #dad8cf;
+  --color-ledger-300: #bdbdb7;
+  --color-ledger-400: #959aa6;
+  --color-ledger-500: #6a7183;
+  --color-ledger-600: #515a6d;
+  --color-ledger-700: #3c4559;
+  --color-ledger-800: #222c40;
+  --color-ledger-900: #151e31;
+  --color-ledger-950: #0c1322;
+}
+
+/* Light theme (default, projector): paper ground, ink text, deep status tones for AA on paper. */
+:root,
+.light {
+  --ui-bg: #fbfaf7;
+  --ui-bg-muted: var(--color-ledger-50);
+  --ui-bg-elevated: var(--color-ledger-100);
+  --ui-bg-accented: var(--color-ledger-200);
+  --ui-text: var(--color-ledger-800);
+  --ui-text-highlighted: var(--color-ink-950);
+  --ui-text-toned: var(--color-ledger-700);
+  --ui-text-muted: var(--color-ledger-600);
+  --ui-text-dimmed: var(--color-ledger-500);
+  --ui-border: var(--color-ledger-200);
+  --ui-border-muted: var(--color-ledger-100);
+  --ui-border-accented: var(--color-ledger-300);
+  --ui-primary: var(--color-ink-700);
+  --ui-success: var(--color-emerald-800);
+  --ui-error: var(--color-rose-700);
+  --ui-warning: var(--color-amber-800);
+  --ui-info: var(--color-cyan-700);
+
+  /* Web instance identities (never used as state colors). */
+  --instance-a: var(--color-ink-700);
+  --instance-b: var(--color-cyan-700);
+  --instance-other: var(--color-ledger-500);
+  --instance-ink: #ffffff;
+}
+
+/* Dark theme (Q1): the ledger at night. Deep navy ground, light ink, brighter status tones. */
+.dark {
+  --ui-bg: var(--color-ledger-950);
+  --ui-bg-muted: var(--color-ledger-900);
+  --ui-bg-elevated: var(--color-ledger-800);
+  --ui-bg-accented: var(--color-ledger-700);
+  --ui-text: var(--color-ledger-100);
+  --ui-text-highlighted: #ffffff;
+  --ui-text-toned: var(--color-ledger-200);
+  --ui-text-muted: var(--color-ledger-300);
+  --ui-text-dimmed: var(--color-ledger-400);
+  --ui-text-inverted: var(--color-ledger-950);
+  --ui-border: var(--color-ledger-800);
+  --ui-border-muted: var(--color-ledger-900);
+  --ui-border-accented: var(--color-ledger-700);
+  --ui-primary: var(--color-ink-300);
+  --ui-success: var(--color-emerald-400);
+  --ui-error: var(--color-rose-400);
+  --ui-warning: var(--color-amber-400);
+  --ui-info: var(--color-cyan-300);
+
+  --instance-a: var(--color-ink-300);
+  --instance-b: var(--color-cyan-300);
+  --instance-other: var(--color-ledger-400);
+  --instance-ink: var(--color-ledger-950);
+
+  color-scheme: dark;
+}
+
+:root {
+  --ui-radius: 0.375rem;
+  color-scheme: light;
+}
+
+/* Projector at 1920px: scale the whole rem system up a step. */
+@media (min-width: 1600px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    font-feature-settings: 'kern';
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--ui-primary) 22%, transparent);
+    color: var(--ui-text-highlighted);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  * {
+    scrollbar-color: var(--ui-border-accented) transparent;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The single motion moment (FR-015): seals stamp in, the violated seal pulses once. */
+@keyframes seal-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes seal-alert {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--ui-error) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in oklab, var(--ui-error) 28%, transparent);
+  }
+}
+
+.seal-stamp {
+  animation: seal-stamp 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.seal-alert {
+  animation: seal-alert 900ms cubic-bezier(0.16, 1, 0.3, 1) 300ms 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -24,7 +24,7 @@ async function onSubmit() {
       { method: 'POST', body: { newOwner: state.newOwner } },
     );
     toast.add({
-      title: `Imóvel transferido para ${result.data.property.currentOwner} no bloco ${result.data.block.index}`,
+      title: `Imóvel transferido para ${result.data.property.currentOwner} no bloco nº ${result.data.block.index}`,
       color: 'success',
       icon: 'i-lucide-circle-check',
     });
@@ -42,8 +42,8 @@ async function onSubmit() {
   <UForm :state="state" :validate="validate" class="space-y-3" @submit="onSubmit">
     <UAlert v-if="errorMessage" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="errorMessage" />
     <UFormField label="Novo proprietário" name="newOwner" required>
-      <UInput v-model="state.newOwner" placeholder="João Souza" class="w-full" />
+      <UInput v-model="state.newOwner" placeholder="João Souza" size="lg" class="w-full" />
     </UFormField>
-    <UButton type="submit" icon="i-lucide-arrow-right-left" label="Transferir" :loading="submitting" />
+    <UButton type="submit" icon="i-lucide-arrow-right-left" size="lg" label="Transferir" :loading="submitting" block />
   </UForm>
 </template>
