@@ -23,6 +23,7 @@
     "test:core": "pnpm --filter @sd/chain-core test",
     "test:node": "pnpm --filter @sd/node test",
     "test:web": "pnpm --filter @sd/web test",
-    "typecheck": "pnpm --filter @sd/chain-core build && pnpm --filter @sd/node typecheck"
+    "typecheck": "pnpm --filter @sd/chain-core build && pnpm --filter @sd/node typecheck && pnpm --filter @sd/web typecheck",
+    "smoke": "node scripts/smoke-web.mjs"
   }
 }

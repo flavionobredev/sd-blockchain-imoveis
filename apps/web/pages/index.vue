@@ -1,19 +1,20 @@
 <script setup lang="ts">
-// Fetched on the server during SSR: shows the instance that rendered the page.
-const { data } = await useFetch('/api/instance');
-const serverName = computed(() => data.value?.serverName ?? '—');
+import type { BffSuccess, PropertySummary } from '#shared/types/api';
+
+useHead({ title: 'Imóveis' });
+
+const { data, error, refresh, status } = await useApiFetch<BffSuccess<PropertySummary[]>>('/api/properties');
+const properties = computed(() => data.value?.data ?? []);
+const errorMessage = computed(() => (error.value ? toApiError(error.value).message : null));
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col items-center justify-center gap-4 p-8">
-    <h1 class="text-2xl font-semibold">
-      Cluster de Alta Disponibilidade — Blockchain Imóveis
-    </h1>
-    <p class="text-muted">
-      Esqueleto da spec 001 (sem lógica de negócio).
-    </p>
-    <UBadge color="primary" variant="subtle">
-      Instância: {{ serverName }}
-    </UBadge>
+  <div class="space-y-4">
+    <div class="flex items-center justify-between gap-4">
+      <h1 class="text-2xl font-semibold">Imóveis</h1>
+      <RegisterPropertyModal @registered="refresh()" />
+    </div>
+    <UAlert v-if="errorMessage" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="errorMessage" />
+    <PropertiesTable :properties="properties" :loading="status === 'pending'" />
   </div>
 </template>

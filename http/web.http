@@ -38,8 +38,45 @@ GET {{web02}}/api/instance
 # T04 — one web instance down: HAProxy keeps serving
 #   Before sending:  docker compose stop web-01
 #   After the test:  docker compose start web-01
-#   If only one instance answers after a rebuild:  docker compose restart haproxy
 ############################################################
 
 ### T04 — every request answered by WEB-02
 GET {{haproxy}}/api/health
+
+############################################################
+# BFF (spec 004) through HAProxy: { data, meta } + X-Node-Id / X-Served-By
+############################################################
+
+### List properties (read with fallback: coordinator -> replica-1 -> replica-2)
+GET {{haproxy}}/api/properties
+
+### Register a property (coordinator only)
+POST {{haproxy}}/api/properties
+Content-Type: application/json
+
+{"propertyId":"IMV100","address":"Rua Web, 100","owner":"Maria Silva"}
+
+### Property detail with history
+GET {{haproxy}}/api/properties/IMV100
+
+### Transfer (coordinator only)
+POST {{haproxy}}/api/properties/IMV100/transfers
+Content-Type: application/json
+
+{"newOwner":"João Souza"}
+
+### Blocks from the first available node
+GET {{haproxy}}/api/blocks
+
+### Raw blocks from one node, no fallback (T08)
+GET {{haproxy}}/api/blocks?node=replica-1
+
+### Cluster status (3 nodes in parallel, RF06/RF08)
+GET {{haproxy}}/api/cluster/status
+
+### T10 — with the coordinator stopped: 503 COORDINATOR_UNAVAILABLE
+#   Before sending:  docker compose stop node-coordinator
+POST {{haproxy}}/api/properties
+Content-Type: application/json
+
+{"propertyId":"IMV101","address":"Rua Web, 101","owner":"Lucas"}
