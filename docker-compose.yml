@@ -30,11 +30,13 @@ services:
     environment:
       NUXT_SERVER_NAME: WEB-01
       NUXT_NODE_COORDINATOR_URL: http://node-coordinator:3000
+      NUXT_NODE_REPLICA_URLS: http://node-replica-1:3000,http://node-replica-2:3000
       HOST: 0.0.0.0
       PORT: '3000'
+    # service_started (not healthy): the web must come up even with the coordinator down (T10).
     depends_on:
       node-coordinator:
-        condition: service_healthy
+        condition: service_started
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3000/api/health']
       interval: 5s
@@ -55,11 +57,13 @@ services:
     environment:
       NUXT_SERVER_NAME: WEB-02
       NUXT_NODE_COORDINATOR_URL: http://node-coordinator:3000
+      NUXT_NODE_REPLICA_URLS: http://node-replica-1:3000,http://node-replica-2:3000
       HOST: 0.0.0.0
       PORT: '3000'
+    # service_started (not healthy): the web must come up even with the coordinator down (T10).
     depends_on:
       node-coordinator:
-        condition: service_healthy
+        condition: service_started
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3000/api/health']
       interval: 5s

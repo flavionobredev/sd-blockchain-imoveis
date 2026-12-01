@@ -4,7 +4,7 @@
 
 **Criada em**: 2026-11-30
 
-**Status**: Aprovada (questões Q1–Q5 decididas pelo Flávio em 2026-11-30: todas as propostas aceitas)
+**Status**: Implementada (PR de implementação `feat/004-web`); aprovada (questões Q1–Q5 decididas pelo Flávio em 2026-11-30: todas as propostas aceitas)
 
 **Entrada**: Trocar a página-esqueleto de `apps/web` pela aplicação web completa do enunciado (seção 7): telas de imóveis, histórico, transferência, blockchain e cluster, mais a identificação da instância que atendeu (RF07). O servidor Nitro do Nuxt funciona como **BFF**: o navegador só fala com `/api/*` da própria web (via HAProxy), e o BFF fala com os 3 nós da spec 003 por HTTP, usando os nomes de serviço do Compose. A web não guarda dados de imóveis (RD08). Inclui a correção de DNS do HAProxy e testes unit + integration, com um smoke e2e no Docker. O visual caprichado fica para a spec 005: aqui só componentes padrão do Nuxt UI, limpos.
 

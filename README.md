@@ -2,7 +2,7 @@
 
 Trabalho individual de Sistemas Distribuídos (IFCE Maracanaú): registro de propriedade de imóveis e histórico de transferências em uma blockchain simplificada, com cluster Docker de alta disponibilidade.
 
-Specs implementadas: **001** (esqueleto do monorepo e infraestrutura local), **002** (`chain-core`, a blockchain simplificada) e **003** (nós NestJS: coordenador, réplicas, replicação com ack e recuperação). As telas chegam na spec 004.
+Specs implementadas: **001** (esqueleto do monorepo e infraestrutura local), **002** (`chain-core`, a blockchain simplificada) **003** (nós NestJS: coordenador, réplicas, replicação com ack e recuperação) e **004** (web Nuxt 4 SSR com BFF, telas e painel do cluster). O refinamento visual fica para a spec 005.
 
 ## Pré-requisitos
 
@@ -114,6 +114,34 @@ docker compose restart                  # T09: dados preservados nos volumes
 
 T08: edite à mão um bloco de `/data/chain.json` de uma réplica (por exemplo, com `docker compose exec node-replica-1 vi /data/chain.json`) e veja `GET /status` apontar `INVALID_HASH`; um `docker compose restart node-replica-1` recupera a cadeia do coordenador.
 
+### Web (spec 004)
+
+Acesse [http://localhost:8080](http://localhost:8080). As telas usam componentes padrão do Nuxt UI:
+
+| Tela | Rota | O que mostra |
+|------|------|--------------|
+| Imóveis | `/` | Lista com dono atual (RF02) e modal "Cadastrar imóvel" (RF01) |
+| Imóvel | `/properties/:propertyId` | Dados, histórico de proprietários (RF04) e "Transferir propriedade" (RF03) |
+| Blockchain | `/blockchain` | Blocos crus (RF05), com seletor de nó para ver a cópia de cada um (T08) |
+| Cluster | `/cluster` | Cartão por nó (disponível, papel, tamanho, `lastHash`, integridade), "Verificar integridade" (RF06), atualização a cada 5 s com pausa (RF08) e "Disparar 10 requisições" (T03) |
+
+Em todas as telas, o selo no canto inferior direito mostra "Requisição atendida pelo servidor WEB-0X" (RF07) e o nó que forneceu os dados.
+
+O servidor Nuxt é um BFF fino em `apps/web/server/api` (o navegador nunca fala com os nós):
+
+| Rota do BFF | Nó(s) |
+|-------------|-------|
+| `GET /api/properties`, `GET /api/properties/:propertyId`, `GET /api/blocks` | coordenador → réplica 1 → réplica 2 (fallback em erro de rede, timeout ou 5xx, inclusive `503 CHAIN_INVALID`) |
+| `GET /api/blocks?node=replica-1` | só o nó escolhido, sem fallback |
+| `POST /api/properties`, `POST /api/properties/:propertyId/transfers` | só o coordenador, sem retry (fora do ar → `503 COORDINATOR_UNAVAILABLE`) |
+| `GET /api/cluster/status` | os 3 nós em paralelo (`GET /status`, timeout de 1 s) |
+
+Respostas: `{ data, meta }` com `meta = { servedBy, nodeId, fallback }`; erros `{ code, message, meta }` com `message` em pt-BR. Cabeçalhos `X-Served-By` e `X-Node-Id`.
+
+**Demonstrando T03/T04 pela tela:** em `/cluster`, clique em "Disparar 10 requisições" e veja a contagem por instância (`WEB-01`/`WEB-02`). Depois `docker compose stop web-01`, clique de novo (todas em `WEB-02`) e `docker compose start web-01`.
+
+O HAProxy usa o DNS do Docker (`resolvers docker`, `127.0.0.11:53`), então recriar os webs (`docker compose up --build -d`) não exige reiniciar o HAProxy.
+
 ### Teste manual de failover (web)
 
 1. Com o cluster no ar, confira o cabeçalho `X-Served-By` alternando entre requisições:
@@ -144,15 +172,22 @@ pnpm --filter @sd/slides dev    # Slidev em http://localhost:3030/
 pnpm test          # agrega test:core + test:node + test:web
 pnpm test:core     # testes unitários da chain-core
 pnpm test:node    # unit + integration + e2e dos nós
-pnpm test:web
-pnpm typecheck    # tsc dos nós
+pnpm test:web     # unit + integration da web
+pnpm typecheck    # tsc dos nós + nuxt typecheck da web
 
 pnpm --filter @sd/node test:unit          # mutex, config, erros, ack com fake timers, sync da réplica
 pnpm --filter @sd/node test:integration   # services reais + disco em diretório temporário
 pnpm --filter @sd/node test:e2e           # 3 nós Nest no mesmo processo (T01, T02, T05–T10)
+
+pnpm --filter @sd/web test:unit           # server/utils do BFF + componentes (mountSuspended)
+pnpm --filter @sd/web test:integration    # BFF Nuxt compilado contra 3 nós HTTP falsos
+
+# e2e contra o cluster Docker (fora do pnpm test): T01–T10 + recriação dos webs sem reiniciar o HAProxy
+docker compose up --build -d
+pnpm smoke
 ```
 
-A `chain-core` tem testes unitários (spec 002). Os nós (spec 003) têm a pirâmide unit → integration → e2e em `apps/node/test/`. A web ainda tem só testes unitários de fumaça.
+A `chain-core` tem testes unitários (spec 002). Os nós (spec 003) têm a pirâmide unit → integration → e2e em `apps/node/test/`. A web (spec 004) tem unit e integration em `apps/web/test/` e o smoke e2e `scripts/smoke-web.mjs`, que usa IDs únicos (`SMOKE-…`), nunca roda `down -v` e deixa todos os serviços no ar ao terminar.
 
 ## Variáveis de ambiente
 

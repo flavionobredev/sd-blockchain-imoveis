@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SERVER_NAME, resolveServerName } from '../server/utils/server-name';
+import { DEFAULT_SERVER_NAME, resolveServerName } from '../../server/utils/server-name';
 
 describe('resolveServerName', () => {
   it('uses the runtimeConfig value (NUXT_SERVER_NAME)', () => {
