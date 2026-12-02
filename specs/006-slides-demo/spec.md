@@ -4,7 +4,7 @@
 
 **Criada em**: 2026-12-01
 
-**Status**: Aprovada — Q1–Q7 resolvidas em 2026-12-01 (propostas aceitas; capa sem data fixa)
+**Status**: Implementada em `feat/006-slides-demo` — Q1–Q7 resolvidas em 2026-12-01 (propostas aceitas; capa sem data fixa)
 
 **Entrada**: Preparar a apresentação final do trabalho de Sistemas Distribuídos (IFCE Campus Maracanaú, prof. Corneli Gomes Furtado Junior). O enunciado (§ 10) pede que a apresentação **priorize a demonstração prática** do funcionamento da aplicação e dos mecanismos distribuídos, e que o apresentador mostre domínio da arquitetura (§ 10, "todos os integrantes deverão demonstrar conhecimento"). Os cenários T01–T10 (§ 9) são obrigatórios na apresentação. Esta spec entrega três coisas: (1) os slides em Slidev (`apps/slides/`), com a mesma identidade visual da web ("Cartório Digital Distribuído", `DESIGN.md`) e notas do apresentador em todos os slides; (2) um roteiro de demo ao vivo (`docs/demo.md`) com checklist de preparação, passo a passo T01–T10 (cliques na UI + comandos no terminal), resultado visual e HTTP esperado, falas sugeridas e plano de contingência; (3) o acabamento final do repositório (README e verificações automáticas de slides e roteiro). Nenhum comportamento do cluster, do BFF ou das telas muda.
 

@@ -1,0 +1,203 @@
+/*
+ * "Cartório Digital Distribuído" for the slides.
+ * Fonts are bundled with @fontsource (fonts.provider: none in the headmatter),
+ * so nothing is fetched from the internet while presenting.
+ */
+@import '@fontsource/ibm-plex-serif/500.css';
+@import '@fontsource/ibm-plex-serif/600.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+/* Tokens copied from DESIGN.md (checked by test/slides.test.ts). */
+:root {
+  --color-paper: #fbfaf7;
+  --color-ink-950: #111d39;
+  --color-ink-700: #254483;
+  --color-ink-300: #93b2e3;
+  --color-ledger-50: #f5f4ef;
+  --color-ledger-100: #ebe9e2;
+  --color-ledger-200: #dad8cf;
+  --color-ledger-300: #bdbdb7;
+  --color-ledger-500: #6a7183;
+  --color-ledger-600: #515a6d;
+  --color-valid-light: #006045;
+  --color-tampered-light: #c70036;
+  --color-degraded-light: #973c00;
+  --color-instance-web01-light: #254483;
+  --color-instance-web02-light: #007595;
+
+  --font-serif: 'IBM Plex Serif', ui-serif, Georgia, serif;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --slidev-theme-primary: var(--color-ink-700);
+  --slidev-code-background: var(--color-ledger-50);
+  --slidev-code-font-size: 18px;
+  --slidev-code-line-height: 28px;
+  --slidev-code-padding: 16px 20px;
+  --slidev-code-radius: 8px;
+}
+
+.slidev-layout {
+  background: var(--color-paper);
+  color: var(--color-ink-950);
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 1.5;
+  padding: 44px 56px;
+}
+
+.slidev-layout h1,
+.slidev-layout h2,
+.slidev-layout h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--color-ink-950);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.slidev-layout h1 {
+  font-size: 40px;
+  line-height: 1.2;
+  margin: 0 0 24px;
+}
+
+/* The default theme fades the paragraph after h1; keep full contrast. */
+.slidev-layout h1 + p {
+  opacity: 1;
+}
+
+.slidev-layout h2 {
+  font-size: 28px;
+  line-height: 1.3;
+  margin: 0 0 12px;
+}
+
+.slidev-layout h3 {
+  font-size: 24px;
+  line-height: 1.3;
+  margin: 0 0 8px;
+}
+
+.slidev-layout p,
+.slidev-layout li {
+  font-size: 24px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.slidev-layout ul,
+.slidev-layout ol {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.slidev-layout li {
+  margin: 0 0 8px;
+}
+
+.slidev-layout li::marker {
+  color: var(--color-ink-700);
+}
+
+.slidev-layout strong {
+  font-weight: 600;
+  color: var(--color-ink-950);
+}
+
+.slidev-layout a {
+  color: var(--color-ink-700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Inline code and data values: mono, tabular numbers, never decoration. */
+.slidev-layout :not(pre) > code,
+.data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85em;
+  background: var(--color-ledger-100);
+  color: var(--color-ink-950);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.slidev-layout pre,
+.slidev-layout pre code {
+  font-family: var(--font-mono);
+}
+
+.slidev-layout pre.shiki {
+  border: 1px solid var(--color-ledger-200);
+}
+
+.slidev-layout table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.slidev-layout th {
+  font-weight: 600;
+  text-align: left;
+  color: var(--color-ledger-600);
+  border-bottom: 2px solid var(--color-ledger-300);
+  padding: 10px 12px;
+}
+
+.slidev-layout td {
+  border-bottom: 1px solid var(--color-ledger-200);
+  padding: 12px;
+  vertical-align: top;
+}
+
+/* Shared helpers used by the slide pages. */
+.muted {
+  color: var(--color-ledger-600);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+}
+
+.grid-2-wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.panel {
+  border: 1px solid var(--color-ledger-200);
+  border-radius: 8px;
+  background: #fff;
+  padding: 18px 22px;
+}
+
+.panel h3 {
+  margin-top: 0;
+}
+
+.panel p,
+.panel li {
+  font-size: 22px;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.state-valid { color: var(--color-valid-light); }
+.state-tampered { color: var(--color-tampered-light); }
+.state-degraded { color: var(--color-degraded-light); }

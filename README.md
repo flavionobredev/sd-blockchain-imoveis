@@ -2,7 +2,19 @@
 
 Trabalho individual de Sistemas Distribuídos (IFCE Maracanaú): registro de propriedade de imóveis e histórico de transferências em uma blockchain simplificada, com cluster Docker de alta disponibilidade.
 
-Specs implementadas: **001** (esqueleto do monorepo e infraestrutura local), **002** (`chain-core`, a blockchain simplificada) **003** (nós NestJS: coordenador, réplicas, replicação com ack e recuperação) e **004** (web Nuxt 4 SSR com BFF, telas e painel do cluster). O refinamento visual fica para a spec 005.
+Specs implementadas: **001** (esqueleto do monorepo e infraestrutura local), **002** (`chain-core`, a blockchain simplificada), **003** (nós NestJS: coordenador, réplicas, replicação com ack e recuperação), **004** (web Nuxt 4 SSR com BFF, telas e painel do cluster), **005** (design "Cartório Digital Distribuído") e **006** (slides em Slidev e roteiro da demonstração ao vivo).
+
+## Início rápido
+
+```bash
+corepack enable && pnpm install         # Node 24 (nvm use)
+docker compose up --build -d            # cluster: http://localhost:8080
+pnpm test                               # chain-core, nós, web e slides
+pnpm smoke                              # T01–T10 contra o cluster Docker
+pnpm slides                             # apresentação: http://localhost:3030 (notas em /presenter)
+```
+
+Roteiro da apresentação ao vivo: [`docs/demo.md`](docs/demo.md) (preparação, T01–T10 em 3 atos, contingência e cola de 1 página).
 
 ## Pré-requisitos
 
@@ -21,7 +33,7 @@ corepack prepare pnpm@10.33.4 --activate
 |--------|---------|-----------|
 | API / nós | `apps/node` | NestJS (coordenador e réplicas) |
 | Web | `apps/web` | Nuxt 4 SSR, `@nuxt/ui`, Tailwind v4 |
-| Slides | `apps/slides` | Slidev |
+| Slides | `apps/slides` | Slidev: apresentação final (spec 006), 20 slides + 3 anexos com notas do apresentador |
 | Lib | `packages/chain-core` | Blockchain simplificada (spec 002): bloco SHA-256 com gênese fixa, `validateChain`, `deriveState`, regras de negócio, `proposeBlock`, serialização JSON e recuperação (`detectGap`, `appendBlock`, `canReplaceChain`) |
 
 ## Instalação
@@ -112,11 +124,11 @@ docker compose stop node-coordinator    # T10: leituras nas réplicas, escritas 
 docker compose restart                  # T09: dados preservados nos volumes
 ```
 
-T08: edite à mão um bloco de `/data/chain.json` de uma réplica (por exemplo, com `docker compose exec node-replica-1 vi /data/chain.json`) e veja `GET /status` apontar `INVALID_HASH`; um `docker compose restart node-replica-1` recupera a cadeia do coordenador.
+T08: rode `./scripts/tamper-replica.sh` (ou edite à mão um bloco de `/data/chain.json` de uma réplica) e veja `GET /status` apontar `INVALID_HASH`; um `docker compose restart node-replica-1` recupera a cadeia do coordenador.
 
 ### Web (spec 004)
 
-Acesse [http://localhost:8080](http://localhost:8080). As telas usam componentes padrão do Nuxt UI:
+Acesse [http://localhost:8080](http://localhost:8080). As telas usam o Nuxt UI com o visual da spec 005 (ver [Design](#impeccable-design--spec-005)):
 
 | Tela | Rota | O que mostra |
 |------|------|--------------|
@@ -173,6 +185,7 @@ pnpm test          # agrega test:core + test:node + test:web
 pnpm test:core     # testes unitários da chain-core
 pnpm test:node    # unit + integration + e2e dos nós
 pnpm test:web     # unit + integration da web
+pnpm test:slides  # estrutura dos slides e coerência do roteiro docs/demo.md
 pnpm typecheck    # tsc dos nós + nuxt typecheck da web
 
 pnpm --filter @sd/node test:unit          # mutex, config, erros, ack com fake timers, sync da réplica
@@ -188,6 +201,25 @@ pnpm smoke
 ```
 
 A `chain-core` tem testes unitários (spec 002). Os nós (spec 003) têm a pirâmide unit → integration → e2e em `apps/node/test/`. A web (spec 004) tem unit e integration em `apps/web/test/` e o smoke e2e `scripts/smoke-web.mjs`, que usa IDs únicos (`SMOKE-…`), nunca roda `down -v` e deixa todos os serviços no ar ao terminar.
+
+## Slides (spec 006)
+
+Apresentação em [Slidev](https://sli.dev) em `apps/slides/`: 20 slides principais + 3 anexos (API, portas e comandos, plano B com capturas), em pt-BR, na identidade do [`DESIGN.md`](DESIGN.md) e 100% offline (fontes IBM Plex via `@fontsource`, ícones Lucide locais, `fonts.provider: none`).
+
+```bash
+pnpm slides          # http://localhost:3030 (slides) e http://localhost:3030/presenter/ (notas + cronômetro)
+pnpm slides:build    # gera apps/slides/dist/ e roda o check:offline
+pnpm --filter @sd/slides check:offline   # confere que o dist/ não carrega nada da internet
+pnpm test:slides     # 23 slides, notas em todos, termos obrigatórios, cores do DESIGN.md, roteiro × Compose/scripts/telas
+```
+
+- **Estrutura**: `slides.md` (headmatter + capa) importa `pages/01-intro.md` … `pages/90-appendix.md`; layouts `cover`, `section` e `demo`; diagramas em Vue + SVG (`ClusterDiagram`, `ChainDiagram`, `WriteSequence`, `ScenarioTable`).
+- **PDF de reserva**: com `pnpm slides` no ar, abra `http://localhost:3030/export` e exporte pelo navegador (o `slidev export` exige Playwright, que o projeto não usa). Guarde o PDF fora do repositório.
+- **Cliques**: o slide 10 (escrita com maioria) revela os 6 passos um por clique.
+
+## Demonstração ao vivo
+
+O roteiro completo está em [`docs/demo.md`](docs/demo.md): checklist da véspera, de 30 e de 5 minutos antes; os 3 atos (T01–T03, T04–T07, T08–T10) com o comando ou clique exato, o que aparece na tela, o HTTP esperado e a fala sugerida; a tabela "Se algo der errado"; e a cola de 1 página para imprimir. O `pnpm test:slides` confere que os serviços, scripts, portas e textos de tela citados no roteiro existem.
 
 ## Variáveis de ambiente
 
