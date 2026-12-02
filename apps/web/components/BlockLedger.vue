@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// A node's copy of the chain as a column of numbered seals linked by hash (FR-008).
+// A node's copy of the chain as a column of numbered seals linked by hash (FR-008), newest first:
+// the API keeps canonical order [0..N]; only the display is reversed.
 // Integrity comes from the node's own validation; the browser never recomputes hashes.
 import type { Block, NodeIntegrity } from '#shared/types/api';
 
@@ -8,7 +9,7 @@ const props = defineProps<{ blocks: Block[]; integrity?: NodeIntegrity | null }>
 const STATE_LABEL = { valid: 'Selo íntegro', tampered: 'Selo violado', untrusted: 'Não confiável' } as const;
 
 const rows = computed(() =>
-  props.blocks.map((block) => {
+  [...props.blocks].sort((a, b) => b.index - a.index).map((block) => {
     const state = blockVisualState(block.index, props.integrity);
     return { block, state, label: STATE_LABEL[state], fields: dataFields(block.data) };
   }),
@@ -41,9 +42,10 @@ function dataFields(data: Block['data']): { label: string; value: string }[] {
       <template v-for="(row, position) in rows" :key="`${row.block.index}-${row.block.hash}`">
         <ChainLink
           v-if="position > 0"
-          :from="rows[position - 1]!.block"
-          :to="row.block"
-          :trusted="rows[position - 1]!.state === 'valid'"
+          :newer="rows[position - 1]!.block"
+          :older="row.block"
+          :newer-state="rows[position - 1]!.state"
+          :older-state="row.state"
         />
         <li
           class="seal-stamp relative flex gap-4 rounded-lg border p-4"

@@ -40,8 +40,9 @@ const tampered = computed(() => (integrity.value && !integrity.value.valid ? int
       <div class="max-w-2xl space-y-1">
         <h1 class="font-serif text-3xl font-semibold text-highlighted">Blockchain</h1>
         <p class="text-muted">
-          Cada bloco é um selo numerado. O hash de um selo é repetido como previousHash do seguinte: alterar um bloco
-          quebra o elo. Escolha um nó para ver a cópia dele, inclusive se estiver adulterada.
+          Cada bloco é um selo numerado, do mais recente (no topo) até o gênese. O previousHash de cada selo repete o
+          hash do selo de baixo: alterar um bloco quebra o elo. Escolha um nó para ver a cópia dele, inclusive se
+          estiver adulterada.
         </p>
       </div>
       <UFormField label="Nó" size="lg">

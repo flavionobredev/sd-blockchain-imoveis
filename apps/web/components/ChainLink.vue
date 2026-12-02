@@ -1,17 +1,28 @@
 <script setup lang="ts">
-// The signature move, "o elo entre selos": the end of the previous block's hash next to the end
-// of the next block's previousHash. Equal stored values = the link holds (no hash is recomputed here).
+// The signature move, "o elo entre selos". The ledger is read newest-first, so a link sits between
+// a newer block (above) and the older block it points to (below): the end of the newer block's
+// previousHash next to the end of the older block's hash. Equal stored values = the pointer holds;
+// the blocks' own integrity states (from the node's /status) decide whether the link can be trusted.
+// No hash is recomputed here.
 import type { Block } from '#shared/types/api';
 
-const props = defineProps<{ from: Block; to: Block; trusted: boolean }>();
+type BlockState = 'valid' | 'tampered' | 'untrusted';
+
+const props = defineProps<{ newer: Block; older: Block; newerState: BlockState; olderState: BlockState }>();
 
 const TAIL = 6;
-const fromTail = computed(() => props.from.hash.slice(-TAIL));
-const toTail = computed(() => props.to.previousHash.slice(-TAIL));
-const matches = computed(() => props.from.hash === props.to.previousHash);
-const state = computed(() => (!matches.value ? 'tampered' : props.trusted ? 'valid' : 'untrusted'));
+const previousTail = computed(() => props.newer.previousHash.slice(-TAIL));
+const olderTail = computed(() => props.older.hash.slice(-TAIL));
+const matches = computed(() => props.newer.previousHash === props.older.hash);
+const state = computed(() => {
+  // A pointer to a violated seal is broken even when the stored hashes still match (T08).
+  if (!matches.value || props.olderState === 'tampered') return 'tampered';
+  if (props.newerState === 'untrusted' || props.olderState === 'untrusted') return 'untrusted';
+  return 'valid';
+});
 const label = computed(() => {
-  if (state.value === 'tampered') return 'Elo rompido';
+  if (!matches.value) return 'Elo rompido';
+  if (props.olderState === 'tampered') return `Elo rompido: o bloco nº ${props.older.index} foi violado`;
   if (state.value === 'untrusted') return 'Elo após selo violado';
   return 'Elo confere';
 });
@@ -38,9 +49,9 @@ const label = computed(() => {
         {{ label }}
       </span>
       <span class="text-muted">
-        hash do bloco nº {{ from.index }} <code class="font-mono text-highlighted">…{{ fromTail }}</code>
+        previousHash do bloco nº {{ newer.index }} <code class="font-mono text-highlighted">…{{ previousTail }}</code>
         {{ matches ? '=' : '≠' }}
-        previousHash do bloco nº {{ to.index }} <code class="font-mono text-highlighted">…{{ toTail }}</code>
+        hash do bloco nº {{ older.index }} <code class="font-mono text-highlighted">…{{ olderTail }}</code>
       </span>
     </div>
   </li>
