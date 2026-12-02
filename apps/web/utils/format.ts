@@ -5,9 +5,15 @@ export function formatDateTime(iso: string): string {
   return date.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
 }
 
-export function shortHash(hash: string | null | undefined, size = 12): string {
+/** Keeps the start and the end of a long value (hashes, ids): `a1b2c3d4…e5f6a7`. */
+export function middleTruncate(value: string, head = 8, tail = 6): string {
+  if (value.length <= head + tail + 1) return value;
+  return `${value.slice(0, head)}…${value.slice(-tail)}`;
+}
+
+export function shortHash(hash: string | null | undefined, head = 8, tail = 6): string {
   if (!hash) return '—';
-  return hash.length > size ? `${hash.slice(0, size)}…` : hash;
+  return middleTruncate(hash, head, tail);
 }
 
 export function operationLabel(operation: string): string {

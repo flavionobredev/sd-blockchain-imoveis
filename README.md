@@ -197,6 +197,8 @@ Copie `.env.example` para `.env` apenas para desenvolvimento local (não commita
 
 Instalado na spec 001 com `npx impeccable install --providers=cursor --scope=project`. Telemetria desabilitada em `.impeccable/config.json` (`"telemetry": false`). Skills em `.cursor/skills/impeccable/`.
 
+Sistema visual "Cartório Digital Distribuído" (spec 005): produto em [`PRODUCT.md`](PRODUCT.md), tokens, tipografia, estados e componentes em [`DESIGN.md`](DESIGN.md). Tema claro por padrão (projetor) e escuro pelo botão sol/lua no cabeçalho. Fontes IBM Plex e ícones Lucide empacotados localmente: a interface funciona sem internet.
+
 ## Spec Kit
 
 Documentação de specs em `specs/`; constituição em `.specify/memory/constitution.md`; skills Cursor em `.cursor/skills/speckit-*`.

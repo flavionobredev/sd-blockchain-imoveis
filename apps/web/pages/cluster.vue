@@ -8,6 +8,8 @@ const REFRESH_INTERVAL_MS = 5000;
 const { data, error, refresh, status } = await useApiFetch<BffSuccess<ClusterStatus>>('/api/cluster/status');
 const cluster = computed(() => data.value?.data ?? null);
 const errorMessage = computed(() => (error.value ? toApiError(error.value).message : null));
+const servedBy = useServedBy();
+const probeSequence = ref<string[]>([]);
 
 const autoRefresh = ref(true);
 let timer: ReturnType<typeof setInterval> | undefined;
@@ -33,16 +35,17 @@ async function checkIntegrity() {
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="text-2xl font-semibold">Cluster</h1>
-        <p v-if="cluster" class="text-sm text-muted">Última verificação: {{ formatDateTime(cluster.checkedAt) }}</p>
+  <div class="space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="space-y-1">
+        <h1 class="font-serif text-3xl font-semibold text-highlighted">Cluster</h1>
+        <p v-if="cluster" class="text-muted tabular">Última verificação: {{ formatDateTime(cluster.checkedAt) }}</p>
       </div>
       <div class="flex flex-wrap items-center gap-4">
-        <USwitch v-model="autoRefresh" label="Atualizar automaticamente (5 s)" />
+        <USwitch v-model="autoRefresh" size="lg" label="Atualizar automaticamente (5 s)" />
         <UButton
           icon="i-lucide-shield-check"
+          size="lg"
           label="Verificar integridade"
           :loading="status === 'pending'"
           @click="checkIntegrity"
@@ -55,7 +58,8 @@ async function checkIntegrity() {
       <div class="grid gap-4 md:grid-cols-3">
         <NodeCard v-for="node in cluster.nodes" :key="node.nodeId" :node="node" />
       </div>
+      <ClusterTopology :nodes="cluster.nodes" :served-by="servedBy.servedBy" :probe-sequence="probeSequence" />
     </template>
-    <LoadBalancerProbe />
+    <LoadBalancerProbe @probed="probeSequence = $event" />
   </div>
 </template>

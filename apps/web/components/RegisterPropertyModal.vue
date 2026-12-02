@@ -30,7 +30,8 @@ async function onSubmit() {
   try {
     const result = await apiRequest<BffSuccess<WriteResult>>('/api/properties', { method: 'POST', body: { ...state } });
     toast.add({
-      title: `Imóvel ${result.data.property.propertyId} cadastrado no bloco ${result.data.block.index}`,
+      title: `Imóvel ${result.data.property.propertyId} registrado no bloco nº ${result.data.block.index}`,
+      description: 'Bloco gravado no coordenador e replicado.',
       color: 'success',
       icon: 'i-lucide-circle-check',
     });
@@ -47,23 +48,23 @@ async function onSubmit() {
 
 <template>
   <UModal v-model:open="open" title="Cadastrar imóvel" description="O bloco é criado no coordenador e replicado.">
-    <UButton icon="i-lucide-plus" label="Cadastrar imóvel" />
+    <UButton icon="i-lucide-plus" size="lg" label="Cadastrar imóvel" />
 
     <template #body>
       <UForm :state="state" :validate="validate" class="space-y-4" @submit="onSubmit">
         <UAlert v-if="errorMessage" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="errorMessage" />
         <UFormField label="ID do imóvel" name="propertyId" required>
-          <UInput v-model="state.propertyId" placeholder="IMV001" class="w-full" />
+          <UInput v-model="state.propertyId" placeholder="IMV001" size="lg" class="w-full font-mono" />
         </UFormField>
         <UFormField label="Endereço" name="address" required>
-          <UInput v-model="state.address" placeholder="Rua A, 100" class="w-full" />
+          <UInput v-model="state.address" placeholder="Rua A, 100" size="lg" class="w-full" />
         </UFormField>
         <UFormField label="Proprietário" name="owner" required>
-          <UInput v-model="state.owner" placeholder="Maria Silva" class="w-full" />
+          <UInput v-model="state.owner" placeholder="Maria Silva" size="lg" class="w-full" />
         </UFormField>
         <div class="flex justify-end gap-2">
           <UButton color="neutral" variant="ghost" label="Cancelar" @click="open = false" />
-          <UButton type="submit" label="Cadastrar" :loading="submitting" />
+          <UButton type="submit" icon="i-lucide-stamp" label="Cadastrar" :loading="submitting" />
         </div>
       </UForm>
     </template>
