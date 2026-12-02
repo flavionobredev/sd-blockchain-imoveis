@@ -2,13 +2,20 @@
   "name": "@sd/slides",
   "version": "0.0.1",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "slidev build",
+    "build": "slidev build slides.md && node scripts/check-offline.ts",
     "dev": "slidev slides.md --open false",
-    "export": "slidev export"
+    "check:offline": "node scripts/check-offline.ts",
+    "test": "node --test \"test/*.test.ts\""
   },
   "devDependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/ibm-plex-serif": "^5.3.0",
+    "@iconify-json/lucide": "^1.2.162",
     "@slidev/cli": "^52.1.0",
-    "@slidev/theme-default": "latest"
+    "@slidev/parser": "52.20.1",
+    "@slidev/theme-default": "^0.25.0"
   }
 }
