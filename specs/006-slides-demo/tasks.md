@@ -1,7 +1,7 @@
 # Tarefas: 006 — Slides (Slidev) e roteiro de demonstração ao vivo
 
 **Entrada**: [spec.md](./spec.md), [plan.md](./plan.md)
-**Pré-requisito**: ⏳ Q1–Q7 resolvidas pelo Flávio; specs 001–005 mergeadas (PR #10).
+**Pré-requisito**: ✅ Q1–Q7 resolvidas em 2026-12-01 (Q1 sem data na capa); specs 001–005 mergeadas (PR #10).
 
 **Formato**: `[ID] [P?] [US?] Descrição` — `[P]` = paralelizável; `[USn]` = história da spec.
 Caminhos relativos a `apps/slides/` salvo indicação.
@@ -22,7 +22,7 @@ Caminhos relativos a `apps/slides/` salvo indicação.
 
 ## Fase 2 — Identidade visual (US1)
 
-- [ ] T006 [P] [US1] `layouts/cover.vue`: marca, subtítulo, metadados da capa (Q1), selo "nº 0"
+- [ ] T006 [P] [US1] `layouts/cover.vue`: marca, subtítulo, metadados da capa sem data (Q1), selo "nº 0"
 - [ ] T007 [P] [US1] `layouts/section.vue`: título + selo de seção
 - [ ] T008 [P] [US1] `layouts/demo.vue`: faixa "Demonstração ao vivo — Ato N", lista de cenários, URL da aba
 - [ ] T009 [P] [US2] `components/ClusterDiagram.vue` (Figura 1 do enunciado; prop `highlight`)

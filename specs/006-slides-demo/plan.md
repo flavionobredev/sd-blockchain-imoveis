@@ -21,7 +21,7 @@
 | IX. Sem segredos | Dados fictícios (Maria Silva, João Souza…); nada de credencial nos slides ou no roteiro |
 | Stack: Slides | `apps/slides` — Slidev, Node 24, como acordado |
 
-**Gate**: ⏳ Q1–Q7 precisam de decisão antes da implementação (cada uma tem proposta padrão na spec).
+**Gate**: ✅ Q1–Q7 resolvidas em 2026-12-01 (propostas aceitas; Q1 sem data na capa).
 
 ## Contexto técnico
 

@@ -4,7 +4,7 @@
 
 **Criada em**: 2026-12-01
 
-**Status**: Rascunho — aguardando revisão do Flávio (Q1–Q7)
+**Status**: Aprovada — Q1–Q7 resolvidas em 2026-12-01 (propostas aceitas; capa sem data fixa)
 
 **Entrada**: Preparar a apresentação final do trabalho de Sistemas Distribuídos (IFCE Campus Maracanaú, prof. Corneli Gomes Furtado Junior). O enunciado (§ 10) pede que a apresentação **priorize a demonstração prática** do funcionamento da aplicação e dos mecanismos distribuídos, e que o apresentador mostre domínio da arquitetura (§ 10, "todos os integrantes deverão demonstrar conhecimento"). Os cenários T01–T10 (§ 9) são obrigatórios na apresentação. Esta spec entrega três coisas: (1) os slides em Slidev (`apps/slides/`), com a mesma identidade visual da web ("Cartório Digital Distribuído", `DESIGN.md`) e notas do apresentador em todos os slides; (2) um roteiro de demo ao vivo (`docs/demo.md`) com checklist de preparação, passo a passo T01–T10 (cliques na UI + comandos no terminal), resultado visual e HTTP esperado, falas sugeridas e plano de contingência; (3) o acabamento final do repositório (README e verificações automáticas de slides e roteiro). Nenhum comportamento do cluster, do BFF ou das telas muda.
 
@@ -50,7 +50,7 @@ Total: **20 slides principais + 3 de anexo** (o anexo fica após o "Perguntas" e
 
 | # | Título | Conteúdo | Tempo |
 |---|--------|----------|-------|
-| 1 | Capa — "Cartório Digital Distribuído" | Subtítulo "Cluster de Alta Disponibilidade com Armazenamento em Blockchain"; disciplina, professor, aluno, instituição, data (Q1) | 0:20 |
+| 1 | Capa — "Cartório Digital Distribuído" | Subtítulo "Cluster de Alta Disponibilidade com Armazenamento em Blockchain"; disciplina, professor, aluno e instituição, sem data (Q1) | 0:20 |
 | 2 | Roteiro da apresentação | Problema → arquitetura → blockchain → replicação → **demo** → lições | 0:20 |
 | 3 | O problema | Registrar a propriedade de imóveis e o histórico de transferências com integridade verificável e sem parar quando um componente cai; RF01–RF08 em 2 colunas | 0:40 |
 | 4 | Arquitetura: 6 contêineres | `ClusterDiagram` (igual à Figura 1): HAProxy `:8080` → WEB-01/WEB-02 → nó 01 coordenador → nós 02/03 réplicas; volumes por nó; tudo no Docker Compose | 1:00 |
@@ -200,10 +200,12 @@ Como apresentador, quero um roteiro único com cada passo, o que deve aparecer n
 
 ## Questões em aberto (cada uma com proposta padrão)
 
-- **Q1 — Dados da capa.** Proposta: "Cartório Digital Distribuído" + "Cluster de Alta Disponibilidade com Armazenamento em Blockchain"; "Sistemas Distribuídos — Prof. Corneli Gomes Furtado Junior"; "Bacharelado em Ciência da Computação — IFCE Campus Maracanaú"; aluno **Flávio Pinheiro** (trabalho individual, como no README); data da apresentação **[NEEDS CLARIFICATION]**. Confirmar o nome exatamente como deve aparecer e a data.
-- **Q2 — Duração-alvo.** Proposta: **20 min** = ~7 min de slides antes da demo, ~11 min de demo (3 atos), ~2 min de fechamento; perguntas fora desse tempo. Se o professor deu outro limite, o roteiro corta o slide 17 (testes) e encurta T09.
-- **Q3 — PDF dos slides.** Proposta: **sim, como reserva**, gerado pelo exportador do navegador (`http://localhost:3030/export`, sem Playwright) e guardado **fora do repositório** (pendrive/Drive); `download: false` no build. Alternativa: commitar o PDF em `docs/`.
-- **Q4 — Tema dos slides.** Proposta: **só claro** (`colorSchema: 'light'`), porque projeta melhor e é o padrão da web na apresentação; o escuro continua disponível na web. Alternativa: claro e escuro como na web (Q1 da 005).
-- **Q5 — Repositório no slide final.** Proposta: URL em texto `github.com/flavionobredev/sd-blockchain-imoveis` no slide 20 (sem QR code, para não adicionar dependência). Confirmar se o repositório estará público no dia.
-- **Q6 — Estado do cluster ao começar.** Proposta: no T−30 min rodar `pnpm smoke` (prova que tudo funciona) e depois **reset limpo** (`docker compose down -v && docker compose up -d`) para a demo começar só com o gênese e o T01 virar o "bloco nº 1". Alternativa: deixar os dados do smoke (`SMOKE-…`) na tela.
-- **Q7 — Ordem slides × demo.** Proposta: **teoria primeiro, demo em 3 atos com slides-âncora** (slides 13–15 entre os atos) e recapitulação no slide 16. Alternativa: intercalar cada cenário logo depois do slide do conceito (mais trocas de janela durante a apresentação).
+Todas resolvidas por Flávio em 2026-12-01 ("ok para todos e pode deixar sem data").
+
+- **Q1 — Dados da capa.** ✅ **Resolvida**: "Cartório Digital Distribuído" + "Cluster de Alta Disponibilidade com Armazenamento em Blockchain"; "Sistemas Distribuídos — Prof. Corneli Gomes Furtado Junior"; "Bacharelado em Ciência da Computação — IFCE Campus Maracanaú"; aluno **Flávio Pinheiro**; **sem data fixa** na capa.
+- **Q2 — Duração-alvo.** ✅ **Resolvida: 20 min** = ~7 min de slides antes da demo, ~11 min de demo (3 atos), ~2 min de fechamento; slide 17 e T09 podem ser encurtados.
+- **Q3 — PDF dos slides.** ✅ **Resolvida: sim, como reserva**, pelo exportador do navegador (`http://localhost:3030/export`, sem Playwright), guardado fora do repositório; `download: false` no build.
+- **Q4 — Tema dos slides.** ✅ **Resolvida: só claro** (`colorSchema: 'light'`).
+- **Q5 — Repositório no slide final.** ✅ **Resolvida**: URL em texto `github.com/flavionobredev/sd-blockchain-imoveis` no slide 20, sem QR code.
+- **Q6 — Estado do cluster ao começar.** ✅ **Resolvida**: no T−30 min, `pnpm smoke` e depois reset limpo (`docker compose down -v && docker compose up -d`); a demo começa só com o gênese.
+- **Q7 — Ordem slides × demo.** ✅ **Resolvida: teoria primeiro**, demo em 3 atos com slides-âncora (13–15) e recapitulação no slide 16.
